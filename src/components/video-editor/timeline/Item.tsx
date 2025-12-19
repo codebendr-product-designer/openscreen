@@ -25,12 +25,12 @@ const ZOOM_LABELS: Record<number, string> = {
   6: "5×",
 };
 
-export default function Item({ 
-  id, 
-  span, 
-  rowId, 
-  isSelected = false, 
-  onSelect, 
+export default function Item({
+  id,
+  span,
+  rowId,
+  isSelected = false,
+  onSelect,
   zoomDepth = 1,
   variant = 'zoom',
   children
@@ -43,18 +43,19 @@ export default function Item({
 
   const isZoom = variant === 'zoom';
   const isTrim = variant === 'trim';
-  
-  const glassClass = isZoom 
-    ? glassStyles.glassGreen 
-    : isTrim 
-    ? glassStyles.glassRed 
-    : glassStyles.glassYellow;
-    
-  const endCapColor = isZoom 
-    ? '#21916A' 
-    : isTrim 
-    ? '#ef4444' 
-    : '#B4A046';
+
+  const glassClass = isZoom
+    ? glassStyles.glassGreen
+    : isTrim
+      ? glassStyles.glassRed
+      : glassStyles.glassYellow;
+
+  // Use CSS custom properties for dynamic colors
+  const endCapColor = isZoom
+    ? 'hsl(var(--accent-green))'
+    : isTrim
+      ? 'hsl(var(--accent-red))'
+      : 'hsl(var(--accent-yellow))';
 
   return (
     <div
@@ -80,12 +81,24 @@ export default function Item({
         >
           <div
             className={cn(glassStyles.zoomEndCap, glassStyles.left)}
-            style={{ cursor: 'col-resize', pointerEvents: 'auto', width: 8, opacity: 0.9, background: endCapColor }}
+            style={{
+              cursor: 'col-resize',
+              pointerEvents: 'auto',
+              width: 8,
+              opacity: 0.9,
+              background: endCapColor
+            }}
             title="Resize left"
           />
           <div
             className={cn(glassStyles.zoomEndCap, glassStyles.right)}
-            style={{ cursor: 'col-resize', pointerEvents: 'auto', width: 8, opacity: 0.9, background: endCapColor }}
+            style={{
+              cursor: 'col-resize',
+              pointerEvents: 'auto',
+              width: 8,
+              opacity: 0.9,
+              background: endCapColor
+            }}
             title="Resize right"
           />
           {/* Content */}

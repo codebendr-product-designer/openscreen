@@ -3,15 +3,21 @@ import type { Dispatch, ReactNode, SetStateAction } from "react";
 import { TimelineContext } from "dnd-timeline";
 import type { DragEndEvent, Range, ResizeEndEvent, Span } from "dnd-timeline";
 
+interface TimelineScaleConfig {
+  intervalMs: number;
+  gridMs: number;
+  minItemDurationMs: number;
+  defaultItemDurationMs: number;
+  minVisibleRangeMs: number;
+}
+
 interface TimelineWrapperProps {
   children: ReactNode;
   range: Range;
   videoDuration: number;
-  hasOverlap: (newSpan: Span, excludeId?: string) => boolean;
+  hasOverlap?: (newSpan: Span, excludeId?: string) => boolean;
   onRangeChange: Dispatch<SetStateAction<Range>>;
-  minItemDurationMs: number;
-  minVisibleRangeMs: number;
-  gridSizeMs: number;
+  timelineScale: TimelineScaleConfig;
   onItemSpanChange: (id: string, span: Span) => void;
 }
 
@@ -19,14 +25,13 @@ export default function TimelineWrapper({
   children,
   range,
   videoDuration,
-  hasOverlap,
+  hasOverlap = () => false,
   onRangeChange,
-  minItemDurationMs,
-  minVisibleRangeMs,
-  gridSizeMs: _gridSizeMs,
+  timelineScale,
   onItemSpanChange,
 }: TimelineWrapperProps) {
   const totalMs = Math.max(0, Math.round(videoDuration * 1000));
+  const { minItemDurationMs, minVisibleRangeMs } = timelineScale;
 
   const clampSpanToBounds = useCallback(
     (span: Span): Span => {
@@ -66,14 +71,14 @@ export default function TimelineWrapper({
       const rawStart = Math.max(0, candidate.start);
       const rawEnd = candidate.end;
       const clampedEnd = Math.min(rawEnd, totalMs);
-      
+
       const minSpan = Math.min(Math.max(minVisibleRangeMs, 1), totalMs);
       const desiredSpan = clampedEnd - rawStart;
       const span = Math.min(Math.max(desiredSpan, minSpan), totalMs);
-      
+
       let finalStart = rawStart;
       let finalEnd = finalStart + span;
-      
+
       if (finalEnd > totalMs) {
         finalEnd = totalMs;
         finalStart = Math.max(0, finalEnd - span);
@@ -88,14 +93,14 @@ export default function TimelineWrapper({
     (event: ResizeEndEvent) => {
       const updatedSpan = event.active.data.current.getSpanFromResizeEvent?.(event);
       if (!updatedSpan) return;
-      
+
       const activeItemId = event.active.id as string;
       const clampedSpan = clampSpanToBounds(updatedSpan);
 
       if (clampedSpan.end - clampedSpan.start < Math.min(minItemDurationMs, totalMs || minItemDurationMs)) {
         return;
       }
-      
+
       if (hasOverlap(clampedSpan, activeItemId)) {
         return;
       }
@@ -110,10 +115,10 @@ export default function TimelineWrapper({
       const activeRowId = event.over?.id as string;
       const updatedSpan = event.active.data.current.getSpanFromDragEvent?.(event);
       if (!updatedSpan || !activeRowId) return;
-      
+
       const activeItemId = event.active.id as string;
       const clampedSpan = clampSpanToBounds(updatedSpan);
-      
+
       if (hasOverlap(clampedSpan, activeItemId)) {
         return;
       }
@@ -128,10 +133,10 @@ export default function TimelineWrapper({
       onRangeChange((prev) => {
         const normalized = totalMs > 0 ? clampRange(prev) : prev;
         const desired = updater(normalized);
-        
+
         if (totalMs > 0) {
           const clamped = clampRange(desired);
-          
+
           if (clamped.end > totalMs) {
             const span = Math.min(clamped.end - clamped.start, totalMs);
             return {
@@ -139,10 +144,10 @@ export default function TimelineWrapper({
               end: totalMs,
             };
           }
-          
+
           return clamped;
         }
-        
+
         return desired;
       });
     },

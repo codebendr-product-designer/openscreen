@@ -101,7 +101,6 @@ function calculateTimelineScale(durationSeconds: number): TimelineScaleConfig {
   const intervalMs = Math.round(selectedCandidate.intervalSeconds * 1000);
   const gridMs = Math.round(selectedCandidate.gridSeconds * 1000);
 
-  // Set minItemDurationMs to 1ms for maximum granularity
   const minItemDurationMs = 1;
   const defaultItemDurationMs = Math.min(
     Math.max(minItemDurationMs, intervalMs * 2),
@@ -154,13 +153,13 @@ function formatTimeLabel(milliseconds: number, intervalMs: number) {
   return `${minutes}:${Math.floor(seconds).toString().padStart(2, "0")}`;
 }
 
-function PlaybackCursor({ 
-  currentTimeMs, 
+function PlaybackCursor({
+  currentTimeMs,
   videoDurationMs,
   onSeek,
   timelineRef,
-}: { 
-  currentTimeMs: number; 
+}: {
+  currentTimeMs: number;
   videoDurationMs: number;
   onSeek?: (time: number) => void;
   timelineRef: React.RefObject<HTMLDivElement>;
@@ -174,14 +173,13 @@ function PlaybackCursor({
 
     const handleMouseMove = (e: MouseEvent) => {
       if (!timelineRef.current || !onSeek) return;
-      
+
       const rect = timelineRef.current.getBoundingClientRect();
       const clickX = e.clientX - rect.left - sidebarWidth;
-      
-      // Allow dragging outside to 0 or max, but clamp the value
+
       const relativeMs = pixelsToValue(clickX);
       const absoluteMs = Math.max(0, Math.min(range.start + relativeMs, videoDurationMs));
-      
+
       onSeek(absoluteMs / 1000);
     };
 
@@ -206,7 +204,7 @@ function PlaybackCursor({
   }
 
   const clampedTime = Math.min(currentTimeMs, videoDurationMs);
-  
+
   if (clampedTime < range.start || clampedTime > range.end) {
     return null;
   }
@@ -218,16 +216,16 @@ function PlaybackCursor({
       className="absolute top-0 bottom-0 z-50 group/cursor"
       style={{
         [sideProperty === "right" ? "marginRight" : "marginLeft"]: `${sidebarWidth - 1}px`,
-        pointerEvents: 'none', // Allow clicks to pass through to timeline, but we'll enable pointer events on the handle
+        pointerEvents: 'none',
       }}
     >
       <div
-        className="absolute top-0 bottom-0 w-[2px] bg-[#34B27B] shadow-[0_0_10px_rgba(52,178,123,0.5)] cursor-ew-resize pointer-events-auto hover:shadow-[0_0_15px_rgba(52,178,123,0.7)] transition-shadow"
+        className="absolute top-0 bottom-0 w-[2px] bg-primary shadow-sm cursor-ew-resize pointer-events-auto transition-shadow"
         style={{
           [sideProperty]: `${offset}px`,
         }}
         onMouseDown={(e) => {
-          e.stopPropagation(); // Prevent timeline click
+          e.stopPropagation();
           setIsDragging(true);
         }}
       >
@@ -235,7 +233,7 @@ function PlaybackCursor({
           className="absolute -top-1 left-1/2 -translate-x-1/2 hover:scale-125 transition-transform"
           style={{ width: '16px', height: '16px' }}
         >
-          <div className="w-3 h-3 mx-auto mt-[2px] bg-[#34B27B] rotate-45 rounded-sm shadow-lg border border-white/20" />
+          <div className="w-3 h-3 mx-auto mt-[2px] bg-primary rotate-45 rounded-sm shadow-md border border-primary-foreground/20" />
         </div>
       </div>
     </div>
@@ -275,7 +273,7 @@ function TimelineAxis({
     if (visibleStart <= maxTime) {
       markerTimes.add(Math.round(visibleStart));
     }
-    
+
     if (videoDurationMs > 0) {
       markerTimes.add(Math.round(videoDurationMs));
     }
@@ -284,13 +282,11 @@ function TimelineAxis({
       .filter(time => time <= maxTime)
       .sort((a, b) => a - b);
 
-    // Generate minor ticks (4 ticks between major intervals)
     const minorTicks = [];
     const minorInterval = intervalMs / 5;
-    
+
     for (let time = firstMarker; time <= maxTime; time += minorInterval) {
       if (time >= visibleStart && time <= visibleEnd) {
-        // Skip if it's close to a major marker
         const isMajor = Math.abs(time % intervalMs) < 1;
         if (!isMajor) {
           minorTicks.push(time);
@@ -298,35 +294,33 @@ function TimelineAxis({
       }
     }
 
-    return { 
+    return {
       markers: sorted.map((time) => ({
         time,
         label: formatTimeLabel(time, intervalMs),
-      })), 
-      minorTicks 
+      })),
+      minorTicks
     };
   }, [intervalMs, range.end, range.start, videoDurationMs]);
 
   return (
     <div
-      className="h-8 bg-[#09090b] border-b border-white/5 relative overflow-hidden select-none"
+      className="h-8 bg-muted/50 border-b border-border relative overflow-hidden select-none"
       style={{
         [sideProperty === "right" ? "marginRight" : "marginLeft"]: `${sidebarWidth}px`,
       }}
     >
-      {/* Minor Ticks */}
       {markers.minorTicks.map((time) => {
         const offset = valueToPixels(time - range.start);
         return (
           <div
             key={`minor-${time}`}
-            className="absolute bottom-0 h-1 w-[1px] bg-white/5"
+            className="absolute bottom-0 h-1 w-[1px] bg-border"
             style={{ [sideProperty]: `${offset}px` }}
           />
         );
       })}
 
-      {/* Major Markers */}
       {markers.markers.map((marker) => {
         const offset = valueToPixels(marker.time - range.start);
         const markerStyle: React.CSSProperties = {
@@ -342,11 +336,11 @@ function TimelineAxis({
         return (
           <div key={marker.time} style={markerStyle}>
             <div className="flex flex-col items-center pb-1">
-              <div className="h-2 w-[1px] bg-white/20 mb-1" />
+              <div className="h-2 w-[1px] bg-border mb-1" />
               <span
                 className={cn(
                   "text-[10px] font-medium tabular-nums tracking-tight",
-                  marker.time === currentTimeMs ? "text-[#34B27B]" : "text-slate-500"
+                  marker.time === currentTimeMs ? "text-primary" : "text-muted-foreground"
                 )}
               >
                 {marker.label}
@@ -394,22 +388,20 @@ function Timeline({
 
   const handleTimelineClick = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
     if (!onSeek || videoDurationMs <= 0) return;
-    
-    // Only clear selection if clicking on empty space (not on items)
-    // This is handled by event propagation - items stop propagation
+
     onSelectZoom?.(null);
     onSelectTrim?.(null);
     onSelectAnnotation?.(null);
 
     const rect = e.currentTarget.getBoundingClientRect();
     const clickX = e.clientX - rect.left - sidebarWidth;
-    
+
     if (clickX < 0) return;
-    
+
     const relativeMs = pixelsToValue(clickX);
     const absoluteMs = Math.max(0, Math.min(range.start + relativeMs, videoDurationMs));
     const timeInSeconds = absoluteMs / 1000;
-    
+
     onSeek(timeInSeconds);
   }, [onSeek, onSelectZoom, onSelectTrim, onSelectAnnotation, videoDurationMs, sidebarWidth, range.start, pixelsToValue]);
 
@@ -421,18 +413,18 @@ function Timeline({
     <div
       ref={setRefs}
       style={style}
-      className="select-none bg-[#09090b] min-h-[140px] relative cursor-pointer group"
+      className="select-none bg-background min-h-[140px] relative cursor-pointer group"
       onClick={handleTimelineClick}
     >
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff03_1px,transparent_1px)] bg-[length:20px_100%] pointer-events-none" />
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,var(--border)_1px,transparent_1px)] bg-[length:20px_100%] pointer-events-none opacity-20" />
       <TimelineAxis intervalMs={intervalMs} videoDurationMs={videoDurationMs} currentTimeMs={currentTimeMs} />
-      <PlaybackCursor 
-        currentTimeMs={currentTimeMs} 
-        videoDurationMs={videoDurationMs} 
+      <PlaybackCursor
+        currentTimeMs={currentTimeMs}
+        videoDurationMs={videoDurationMs}
         onSeek={onSeek}
         timelineRef={localTimelineRef}
       />
-      
+
       <Row id={ZOOM_ROW_ID}>
         {zoomItems.map((item) => (
           <Item
@@ -534,7 +526,6 @@ export default function TimelineEditor({
     });
   }, []);
 
-  // Add keyframe at current playhead position
   const addKeyframe = useCallback(() => {
     if (totalMs === 0) return;
     const time = Math.max(0, Math.min(currentTimeMs, totalMs));
@@ -542,21 +533,18 @@ export default function TimelineEditor({
     setKeyframes(prev => [...prev, { id: uuidv4(), time }]);
   }, [currentTimeMs, totalMs, keyframes]);
 
-  // Delete selected keyframe
   const deleteSelectedKeyframe = useCallback(() => {
     if (!selectedKeyframeId) return;
     setKeyframes(prev => prev.filter(kf => kf.id !== selectedKeyframeId));
     setSelectedKeyframeId(null);
   }, [selectedKeyframeId]);
 
-  // Delete selected zoom item
   const deleteSelectedZoom = useCallback(() => {
     if (!selectedZoomId) return;
     onZoomDelete(selectedZoomId);
     onSelectZoom(null);
   }, [selectedZoomId, onZoomDelete, onSelectZoom]);
 
-  // Delete selected trim item
   const deleteSelectedTrim = useCallback(() => {
     if (!selectedTrimId || !onTrimDelete || !onSelectTrim) return;
     onTrimDelete(selectedTrimId);
@@ -604,7 +592,6 @@ export default function TimelineEditor({
   }, [zoomRegions, trimRegions, annotationRegions, totalMs, safeMinDurationMs, onZoomSpanChange, onTrimSpanChange, onAnnotationSpanChange]);
 
   const hasOverlap = useCallback((newSpan: Span, excludeId?: string): boolean => {
-    // Determine which row the item belongs to
     const isZoomItem = zoomRegions.some(r => r.id === excludeId);
     const isTrimItem = trimRegions.some(r => r.id === excludeId);
     const isAnnotationItem = annotationRegions.some(r => r.id === excludeId);
@@ -613,13 +600,11 @@ export default function TimelineEditor({
       return false;
     }
 
-    // Helper to check overlap against a specific set of regions
     const checkOverlap = (regions: (ZoomRegion | TrimRegion)[]) => {
       return regions.some((region) => {
         if (region.id === excludeId) return false;
         const gapBefore = newSpan.start - region.endMs;
         const gapAfter = region.startMs - newSpan.end;
-        // Snap if gap is 2ms or less
         if (gapBefore > 0 && gapBefore <= 2) return true;
         if (gapAfter > 0 && gapAfter <= 2) return true;
         return !(newSpan.end <= region.startMs || newSpan.start >= region.endMs);
@@ -637,6 +622,26 @@ export default function TimelineEditor({
     return false;
   }, [zoomRegions, trimRegions, annotationRegions]);
 
+  const handleItemSpanChange = useCallback((id: string, span: Span) => {
+    const isZoom = zoomRegions.some(r => r.id === id);
+    if (isZoom) {
+      onZoomSpanChange(id, span);
+      return;
+    }
+
+    const isTrim = trimRegions.some(r => r.id === id);
+    if (isTrim) {
+      onTrimSpanChange?.(id, span);
+      return;
+    }
+
+    const isAnnotation = annotationRegions.some(r => r.id === id);
+    if (isAnnotation) {
+      onAnnotationSpanChange?.(id, span);
+      return;
+    }
+  }, [zoomRegions, trimRegions, annotationRegions, onZoomSpanChange, onTrimSpanChange, onAnnotationSpanChange]);
+
   const handleAddZoom = useCallback(() => {
     if (!videoDuration || videoDuration === 0 || totalMs === 0) {
       return;
@@ -647,14 +652,11 @@ export default function TimelineEditor({
       return;
     }
 
-    // Always place zoom at playhead
     const startPos = Math.max(0, Math.min(currentTimeMs, totalMs));
-    // Find the next zoom region after the playhead
     const sorted = [...zoomRegions].sort((a, b) => a.startMs - b.startMs);
     const nextRegion = sorted.find(region => region.startMs > startPos);
     const gapToNext = nextRegion ? nextRegion.startMs - startPos : totalMs - startPos;
 
-    // Check if playhead is inside any zoom region
     const isOverlapping = sorted.some(region => startPos >= region.startMs && startPos < region.endMs);
     if (isOverlapping || gapToNext <= 0) {
       toast.error("Cannot place zoom here", {
@@ -677,14 +679,11 @@ export default function TimelineEditor({
       return;
     }
 
-    // Always place trim at playhead
     const startPos = Math.max(0, Math.min(currentTimeMs, totalMs));
-    // Find the next trim region after the playhead
     const sorted = [...trimRegions].sort((a, b) => a.startMs - b.startMs);
     const nextRegion = sorted.find(region => region.startMs > startPos);
     const gapToNext = nextRegion ? nextRegion.startMs - startPos : totalMs - startPos;
 
-    // Check if playhead is inside any trim region
     const isOverlapping = sorted.some(region => startPos >= region.startMs && startPos < region.endMs);
     if (isOverlapping || gapToNext <= 0) {
       toast.error("Cannot place trim here", {
@@ -707,10 +706,9 @@ export default function TimelineEditor({
       return;
     }
 
-    // Multiple annotations can exist at the same timestamp
     const startPos = Math.max(0, Math.min(currentTimeMs, totalMs));
     const endPos = Math.min(startPos + defaultDuration, totalMs);
-    
+
     onAnnotationAdded({ start: startPos, end: endPos });
   }, [videoDuration, totalMs, currentTimeMs, onAnnotationAdded]);
 
@@ -732,29 +730,27 @@ export default function TimelineEditor({
       if (e.key === 'a' || e.key === 'A') {
         handleAddAnnotation();
       }
-      
-      // Tab: Cycle through overlapping annotations at current time
+
       if (e.key === 'Tab' && annotationRegions.length > 0) {
         const currentTimeMs = Math.round(currentTime * 1000);
         const overlapping = annotationRegions
           .filter(a => currentTimeMs >= a.startMs && currentTimeMs <= a.endMs)
-          .sort((a, b) => a.zIndex - b.zIndex); // Sort by z-index
-        
+          .sort((a, b) => a.zIndex - b.zIndex);
+
         if (overlapping.length > 0) {
-          e.preventDefault(); 
-          
+          e.preventDefault();
+
           if (!selectedAnnotationId || !overlapping.some(a => a.id === selectedAnnotationId)) {
             onSelectAnnotation?.(overlapping[0].id);
           } else {
-            // Cycle to next annotation
             const currentIndex = overlapping.findIndex(a => a.id === selectedAnnotationId);
-            const nextIndex = e.shiftKey 
-              ? (currentIndex - 1 + overlapping.length) % overlapping.length // Shift+Tab = backward
-              : (currentIndex + 1) % overlapping.length; // Tab = forward
+            const nextIndex = e.shiftKey
+              ? (currentIndex - 1 + overlapping.length) % overlapping.length
+              : (currentIndex + 1) % overlapping.length;
             onSelectAnnotation?.(overlapping[nextIndex].id);
           }
         }
-      }    
+      }
       if ((e.key === 'd' || e.key === 'D') && (e.ctrlKey || e.metaKey)) {
         if (selectedKeyframeId) {
           deleteSelectedKeyframe();
@@ -800,144 +796,103 @@ export default function TimelineEditor({
       variant: 'trim',
     }));
 
-    const annotations: TimelineRenderItem[] = annotationRegions.map((region) => {
-      let label: string;
-      
-      if (region.type === 'text') {
-        // Show text preview
-        const preview = region.content.trim() || 'Empty text';
-        label = preview.length > 20 ? `${preview.substring(0, 20)}...` : preview;
-      } else if (region.type === 'image') {
-        label = 'Image';
-      } else {
-        label = 'Annotation';
-      }
-      
-      return {
-        id: region.id,
-        rowId: ANNOTATION_ROW_ID,
-        span: { start: region.startMs, end: region.endMs },
-        label,
-        variant: 'annotation',
-      };
-    });
+    const annotations: TimelineRenderItem[] = annotationRegions.map((region, _) => ({
+      id: region.id,
+      rowId: ANNOTATION_ROW_ID,
+      span: { start: region.startMs, end: region.endMs },
+      label: region.type === 'text' ? (region.textContent || 'Text') : (region.type === 'image' ? 'Image' : 'Arrow'),
+      variant: 'annotation',
+    }));
 
     return [...zooms, ...trims, ...annotations];
   }, [zoomRegions, trimRegions, annotationRegions]);
 
-  const handleItemSpanChange = useCallback((id: string, span: Span) => {
-    // Check if it's a zoom or trim item
-    if (zoomRegions.some(r => r.id === id)) {
-      onZoomSpanChange(id, span);
-    } else if (trimRegions.some(r => r.id === id)) {
-      onTrimSpanChange?.(id, span);
-    } else if (annotationRegions.some(r => r.id === id)) {
-      onAnnotationSpanChange?.(id, span);
-    }
-  }, [zoomRegions, trimRegions, annotationRegions, onZoomSpanChange, onTrimSpanChange, onAnnotationSpanChange]);
-
-  if (!videoDuration || videoDuration === 0) {
-    return (
-      <div className="flex-1 flex flex-col items-center justify-center rounded-lg bg-[#09090b] gap-3">
-        <div className="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center">
-          <Plus className="w-6 h-6 text-slate-600" />
-        </div>
-        <div className="text-center">
-          <p className="text-sm font-medium text-slate-300">No Video Loaded</p>
-          <p className="text-xs text-slate-500 mt-1">Drag and drop a video to start editing</p>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="flex-1 flex flex-col bg-[#09090b] overflow-hidden">
-      <div className="flex items-center gap-2 px-4 py-2 border-b border-white/5 bg-[#09090b]">
-        <div className="flex items-center gap-1">
-          <Button
-            onClick={handleAddZoom}
-            variant="ghost"
-            size="icon"
-            className="h-7 w-7 text-slate-400 hover:text-[#34B27B] hover:bg-[#34B27B]/10 transition-all"
-            title="Add Zoom (Z)"
-          >
-            <ZoomIn className="w-4 h-4" />
-          </Button>
-          <Button
-            onClick={handleAddTrim}
-            variant="ghost"
-            size="icon"
-            className="h-7 w-7 text-slate-400 hover:text-[#ef4444] hover:bg-[#ef4444]/10 transition-all"
-            title="Add Trim (T)"
-          >
-            <Scissors className="w-4 h-4" />
-          </Button>
-          <Button
-            onClick={handleAddAnnotation}
-            variant="ghost"
-            size="icon"
-            className="h-7 w-7 text-slate-400 hover:text-[#B4A046] hover:bg-[#B4A046]/10 transition-all"
-            title="Add Annotation (A)"
-          >
-            <MessageSquare className="w-4 h-4" />
-          </Button>
-        </div>
+    <div className="flex flex-col h-full bg-card">
+      <div className="flex-none p-3 border-b border-border bg-muted/40 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-7 px-2 text-xs text-slate-400 hover:text-slate-200 hover:bg-white/10 transition-all gap-1"
-              >
-                <span className="font-medium">{getAspectRatioLabel(aspectRatio)}</span>
-                <ChevronDown className="w-3 h-3" />
+              <Button size="sm" className="gap-2 bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm border border-primary/20">
+                <Plus className="w-4 h-4" />
+                Add Action
+                <ChevronDown className="w-3 h-3 opacity-50" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="bg-[#1a1a1a] border-white/10">
-              {(['16:9', '9:16', '1:1', '4:3', '4:5'] as AspectRatio[]).map((ratio) => (
+            <DropdownMenuContent align="start" className="w-48 bg-popover border-border">
+              <DropdownMenuItem onClick={handleAddZoom} className="gap-2 focus:bg-accent focus:text-accent-foreground cursor-pointer">
+                <ZoomIn className="w-4 h-4 text-sky-400" />
+                <span>Add Zoom</span>
+                <span className="ml-auto text-xs text-muted-foreground font-mono">Z</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={handleAddTrim} className="gap-2 focus:bg-accent focus:text-accent-foreground cursor-pointer">
+                <Scissors className="w-4 h-4 text-emerald-400" />
+                <span>Add Trim</span>
+                <span className="ml-auto text-xs text-muted-foreground font-mono">T</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={handleAddAnnotation} className="gap-2 focus:bg-accent focus:text-accent-foreground cursor-pointer">
+                <MessageSquare className="w-4 h-4 text-amber-400" />
+                <span>Add Annotation</span>
+                <span className="ml-auto text-xs text-muted-foreground font-mono">A</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          <div className="h-4 w-[1px] bg-border mx-2" />
+
+          {/* Aspect Ratio Selector */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="sm" className="gap-2 bg-background border-border hover:bg-accent hover:border-accent text-muted-foreground hover:text-foreground">
+                <div className="w-4 h-4 border-2 border-current rounded-[2px]" />
+                <span className="text-xs font-medium">{getAspectRatioLabel(aspectRatio)}</span>
+                <ChevronDown className="w-3 h-3 opacity-50" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-48 bg-popover border-border">
+              {(['16:9', '9:16', '1:1', '4:3', '21:9'] as AspectRatio[]).map((ratio) => (
                 <DropdownMenuItem
                   key={ratio}
                   onClick={() => onAspectRatioChange(ratio)}
-                  className="text-slate-300 hover:text-white hover:bg-white/10 cursor-pointer flex items-center justify-between gap-3"
+                  className="gap-2 focus:bg-accent focus:text-accent-foreground cursor-pointer"
                 >
+                  <span className={cn("w-4 flex justify-center", aspectRatio === ratio ? "opacity-100" : "opacity-0")}>
+                    <Check className="w-3 h-3" />
+                  </span>
                   <span>{getAspectRatioLabel(ratio)}</span>
-                  {aspectRatio === ratio && <Check className="w-3 h-3 text-[#34B27B]" />}
                 </DropdownMenuItem>
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
-        <div className="flex-1" />
-        <div className="flex items-center gap-4 text-[10px] text-slate-500 font-medium">
-          <span className="flex items-center gap-1.5">
-            <kbd className="px-1.5 py-0.5 bg-white/5 border border-white/10 rounded text-[#34B27B] font-sans">{shortcuts.pan}</kbd>
-            <span>Pan</span>
-          </span>
-          <span className="flex items-center gap-1.5">
-            <kbd className="px-1.5 py-0.5 bg-white/5 border border-white/10 rounded text-[#34B27B] font-sans">{shortcuts.zoom}</kbd>            
-            <span>Zoom</span>
-          </span>
+
+        <div className="flex items-center gap-4 text-[10px] text-muted-foreground tabular-nums font-mono bg-background/50 px-3 py-1.5 rounded-md border border-border">
+          <div className="flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-sky-500/80 shadow-[0_0_8px_rgba(14,165,233,0.4)]" />
+            <span>Zooms: {zoomRegions.length}</span>
+          </div>
+          <div className="w-[1px] h-3 bg-border" />
+          <div className="flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-emerald-500/80 shadow-[0_0_8px_rgba(16,185,129,0.4)]" />
+            <span>Trims: {trimRegions.length}</span>
+          </div>
+          <div className="w-[1px] h-3 bg-border" />
+          <div className="flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-amber-500/80 shadow-[0_0_8px_rgba(245,158,11,0.4)]" />
+            <span>Notes: {annotationRegions.length}</span>
+          </div>
         </div>
       </div>
-      <div className="flex-1 overflow-hidden bg-[#09090b] relative"
-        onClick={() => setSelectedKeyframeId(null)}
-      >
+
+      <div className="flex-1 min-h-0 relative bg-muted/20">
         <TimelineWrapper
+          videoDuration={totalMs}
           range={clampedRange}
-          videoDuration={videoDuration}
-          hasOverlap={hasOverlap}
           onRangeChange={setRange}
-          minItemDurationMs={timelineScale.minItemDurationMs}
-          minVisibleRangeMs={timelineScale.minVisibleRangeMs}
-          gridSizeMs={timelineScale.gridMs}
+          timelineScale={timelineScale}
+          hasOverlap={hasOverlap}
           onItemSpanChange={handleItemSpanChange}
         >
-          <KeyframeMarkers
-            keyframes={keyframes}
-            selectedKeyframeId={selectedKeyframeId}
-            setSelectedKeyframeId={setSelectedKeyframeId}
-          />
           <Timeline
             items={timelineItems}
             videoDurationMs={totalMs}
@@ -951,7 +906,25 @@ export default function TimelineEditor({
             selectedTrimId={selectedTrimId}
             selectedAnnotationId={selectedAnnotationId}
           />
+          <KeyframeMarkers
+            keyframes={keyframes}
+            selectedId={selectedKeyframeId}
+            onSelect={setSelectedKeyframeId}
+            onDrag={(id, time) => {
+              setKeyframes(prev => prev.map(kf => kf.id === id ? { ...kf, time } : kf));
+            }}
+          />
         </TimelineWrapper>
+      </div>
+
+      <div className="px-3 py-1.5 bg-card border-t border-border flex justify-between items-center text-[10px] text-muted-foreground select-none">
+        <div className="flex gap-4">
+          <span>{shortcuts.pan} to Pan</span>
+          <span>{shortcuts.zoom} to Zoom</span>
+        </div>
+        <div>
+          {keyframes.length} Keyframes
+        </div>
       </div>
     </div>
   );

@@ -91,29 +91,29 @@ const ZOOM_DEPTH_OPTIONS: Array<{ depth: ZoomDepth; label: string }> = [
   { depth: 6, label: "5×" },
 ];
 
-export function SettingsPanel({ 
-  selected, 
-  onWallpaperChange, 
-  selectedZoomDepth, 
-  onZoomDepthChange, 
-  selectedZoomId, 
-  onZoomDelete, 
+export function SettingsPanel({
+  selected,
+  onWallpaperChange,
+  selectedZoomDepth,
+  onZoomDepthChange,
+  selectedZoomId,
+  onZoomDelete,
   selectedTrimId,
   onTrimDelete,
-  shadowIntensity = 0, 
-  onShadowChange, 
-  showBlur, 
-  onBlurChange, 
-  motionBlurEnabled = true, 
-  onMotionBlurChange, 
-  borderRadius = 0, 
-  onBorderRadiusChange, 
-  padding = 50, 
-  onPaddingChange, 
-  cropRegion, 
-  onCropChange, 
-  aspectRatio, 
-  videoElement, 
+  shadowIntensity = 0,
+  onShadowChange,
+  showBlur,
+  onBlurChange,
+  motionBlurEnabled = true,
+  onMotionBlurChange,
+  borderRadius = 0,
+  onBorderRadiusChange,
+  padding = 50,
+  onPaddingChange,
+  cropRegion,
+  onCropChange,
+  aspectRatio,
+  videoElement,
   exportQuality = 'good',
   onExportQualityChange,
   onExport,
@@ -131,29 +131,28 @@ export function SettingsPanel({
 
   useEffect(() => {
     let mounted = true
-    ;(async () => {
-      try {
-        const resolved = await Promise.all(WALLPAPER_RELATIVE.map(p => getAssetPath(p)))
-        if (mounted) setWallpaperPaths(resolved)
-      } catch (err) {
-        if (mounted) setWallpaperPaths(WALLPAPER_RELATIVE.map(p => `/${p}`))
-      }
-    })()
+      ; (async () => {
+        try {
+          const resolved = await Promise.all(WALLPAPER_RELATIVE.map(p => getAssetPath(p)))
+          if (mounted) setWallpaperPaths(resolved)
+        } catch (err) {
+          if (mounted) setWallpaperPaths(WALLPAPER_RELATIVE.map(p => `/${p}`))
+        }
+      })()
     return () => { mounted = false }
   }, [])
   const colorPalette = [
     '#FF0000', '#FFD700', '#00FF00', '#FFFFFF', '#0000FF', '#FF6B00',
-    '#9B59B6', '#E91E63', '#00BCD4', '#FF5722', '#8BC34A', '#FFC107',
-    '#34B27B', '#000000', '#607D8B', '#795548',
+    '#9B59B6', '#E91E63', '#00BCD4', '#FF5722', '#8BC34A', '#000000', '#607D8B', '#795548',
   ];
-  
+
   const [selectedColor, setSelectedColor] = useState('#ADADAD');
   const [gradient, setGradient] = useState<string>(GRADIENTS[0]);
   const [showCropDropdown, setShowCropDropdown] = useState(false);
 
   const zoomEnabled = Boolean(selectedZoomDepth);
   const trimEnabled = Boolean(selectedTrimId);
-  
+
   const handleDeleteClick = () => {
     if (selectedZoomId && onZoomDelete) {
       onZoomDelete(selectedZoomId);
@@ -171,7 +170,7 @@ export function SettingsPanel({
     if (!files || files.length === 0) return;
 
     const file = files[0];
-    
+
     // Validate file type - only allow JPG/JPEG
     const validTypes = ['image/jpeg', 'image/jpg'];
     if (!validTypes.includes(file.type)) {
@@ -214,7 +213,7 @@ export function SettingsPanel({
   };
 
   // Find selected annotation
-  const selectedAnnotation = selectedAnnotationId 
+  const selectedAnnotation = selectedAnnotationId
     ? annotationRegions.find(a => a.id === selectedAnnotationId)
     : null;
 
@@ -233,13 +232,13 @@ export function SettingsPanel({
   }
 
   return (
-    <div className="flex-[2] min-w-0 bg-[#09090b] border border-white/5 rounded-2xl p-4 flex flex-col shadow-xl h-full overflow-y-auto custom-scrollbar">
+    <div className="flex-[2] min-w-0 bg-card border border-border rounded-lg p-4 flex flex-col shadow-elevation-2 h-full overflow-y-auto custom-scrollbar">
       <div className="mb-6">
         <div className="flex items-center justify-between mb-4">
-          <span className="text-sm font-medium text-slate-200">Zoom Level</span>
+          <span className="text-sm font-medium text-foreground">Zoom Level</span>
           <div className="flex items-center gap-3">
             {zoomEnabled && selectedZoomDepth && (
-              <span className="text-[10px] uppercase tracking-wider font-medium text-[#34B27B] bg-[#34B27B]/10 px-2 py-1 rounded-full">
+              <span className="text-[10px] uppercase tracking-wider font-medium text-primary bg-primary/10 px-2 py-1 rounded-full">
                 {ZOOM_DEPTH_OPTIONS.find(o => o.depth === selectedZoomDepth)?.label} Active
               </span>
             )}
@@ -256,12 +255,12 @@ export function SettingsPanel({
                 disabled={!zoomEnabled}
                 onClick={() => onZoomDepthChange?.(option.depth)}
                 className={cn(
-                  "h-auto w-full rounded-xl border px-1 py-3 text-center shadow-sm transition-all flex flex-col items-center justify-center gap-1.5",
-                  "duration-200 ease-out",
+                  "h-auto w-full rounded-lg border px-1 py-3 text-center shadow-sm transition-all flex flex-col items-center justify-center gap-1.5",
+                  "duration-fast ease-out",
                   zoomEnabled ? "opacity-100 cursor-pointer" : "opacity-40 cursor-not-allowed",
                   isActive
-                    ? "border-[#34B27B] bg-[#34B27B] text-white shadow-[#34B27B]/20 scale-105 ring-2 ring-[#34B27B]/20"
-                    : "border-white/5 bg-white/5 text-slate-400 hover:bg-white/10 hover:border-white/10 hover:text-slate-200"
+                    ? "border-primary bg-primary text-primary-foreground shadow-sm ring-2 ring-primary/20"
+                    : "border-border bg-muted text-muted-foreground hover:bg-accent hover:border-border hover:text-foreground"
                 )}
               >
                 <span className={cn("text-sm font-semibold tracking-tight")}>{option.label}</span>
@@ -270,14 +269,14 @@ export function SettingsPanel({
           })}
         </div>
         {!zoomEnabled && (
-          <p className="text-xs text-slate-500 mt-3 text-center">Select a zoom region in the timeline to adjust depth.</p>
+          <p className="text-xs text-muted-foreground mt-3 text-center">Select a zoom region in the timeline to adjust depth.</p>
         )}
         {zoomEnabled && (
           <Button
             onClick={handleDeleteClick}
             variant="destructive"
             size="sm"
-            className="mt-4 w-full gap-2 bg-red-500/10 text-red-400 border border-red-500/20 hover:bg-red-500/20 hover:border-red-500/30 transition-all"
+            className="mt-4 w-full gap-2 bg-destructive/10 text-destructive border border-destructive/20 hover:bg-destructive/20 hover:border-destructive/30 transition-all rounded-md"
           >
             <Trash2 className="w-4 h-4" />
             Delete Zoom Region
@@ -292,7 +291,7 @@ export function SettingsPanel({
             onClick={handleTrimDeleteClick}
             variant="destructive"
             size="sm"
-            className="w-full gap-2 bg-red-500/10 text-red-400 border border-red-500/20 hover:bg-red-500/20 hover:border-red-500/30 transition-all"
+            className="w-full gap-2 bg-destructive/10 text-destructive border border-destructive/20 hover:bg-destructive/20 hover:border-destructive/30 transition-all rounded-md"
           >
             <Trash2 className="w-4 h-4" />
             Delete Trim Region
@@ -303,21 +302,21 @@ export function SettingsPanel({
       <div className="mb-6">
         <div className="grid grid-cols-2 gap-3">
           {/* Motion Blur Switch */}
-          <div className="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/5">
-            <div className="text-xs font-medium text-slate-200">Motion Blur</div>
+          <div className="flex items-center justify-between p-3 rounded-lg bg-muted border border-border">
+            <div className="text-xs font-medium text-foreground">Motion Blur</div>
             <Switch
               checked={motionBlurEnabled}
               onCheckedChange={onMotionBlurChange}
-              className="data-[state=checked]:bg-[#34B27B]"
+              className="data-[state=checked]:bg-primary"
             />
           </div>
           {/* Blur Background Switch */}
-          <div className="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/5">
-            <div className="text-xs font-medium text-slate-200">Blur</div>
+          <div className="flex items-center justify-between p-3 rounded-lg bg-muted border border-border">
+            <div className="text-xs font-medium text-foreground">Blur</div>
             <Switch
               checked={showBlur}
               onCheckedChange={onBlurChange}
-              className="data-[state=checked]:bg-[#34B27B]"
+              className="data-[state=checked]:bg-primary"
             />
           </div>
         </div>
@@ -326,10 +325,10 @@ export function SettingsPanel({
       <div className="mb-4">
         <div className="grid grid-cols-2 gap-2.5">
           {/* Drop Shadow Slider */}
-          <div className="p-2.5 rounded-xl bg-white/5 border border-white/5 space-y-1.5">
+          <div className="p-2.5 rounded-lg bg-muted border border-border space-y-1.5">
             <div className="flex items-center justify-between">
-              <div className="text-xs font-medium text-slate-200">Shadow</div>
-              <span className="text-[10px] text-slate-400 font-mono">{Math.round(shadowIntensity * 100)}%</span>
+              <div className="text-xs font-medium text-foreground">Shadow</div>
+              <span className="text-[10px] text-muted-foreground font-mono">{Math.round(shadowIntensity * 100)}%</span>
             </div>
             <Slider
               value={[shadowIntensity]}
@@ -337,14 +336,14 @@ export function SettingsPanel({
               min={0}
               max={1}
               step={0.01}
-              className="w-full [&_[role=slider]]:bg-[#34B27B] [&_[role=slider]]:border-[#34B27B]"
+              className="w-full"
             />
           </div>
           {/* Corner Roundness Slider */}
-          <div className="p-2.5 rounded-xl bg-white/5 border border-white/5 space-y-1.5">
+          <div className="p-2.5 rounded-lg bg-muted border border-border space-y-1.5">
             <div className="flex items-center justify-between">
-              <div className="text-xs font-medium text-slate-200">Roundness</div>
-              <span className="text-[10px] text-slate-400 font-mono">{borderRadius}px</span>
+              <div className="text-xs font-medium text-foreground">Roundness</div>
+              <span className="text-[10px] text-muted-foreground font-mono">{borderRadius}px</span>
             </div>
             <Slider
               value={[borderRadius]}
@@ -352,14 +351,14 @@ export function SettingsPanel({
               min={0}
               max={16}
               step={0.5}
-              className="w-full [&_[role=slider]]:bg-[#34B27B] [&_[role=slider]]:border-[#34B27B]"
+              className="w-full"
             />
           </div>
           {/* Padding Slider */}
-          <div className="p-2.5 rounded-xl bg-white/5 border border-white/5 space-y-1.5">
+          <div className="p-2.5 rounded-lg bg-muted border border-border space-y-1.5">
             <div className="flex items-center justify-between">
-              <div className="text-xs font-medium text-slate-200">Padding</div>
-              <span className="text-[10px] text-slate-400 font-mono">{padding}%</span>
+              <div className="text-xs font-medium text-foreground">Padding</div>
+              <span className="text-[10px] text-muted-foreground font-mono">{padding}%</span>
             </div>
             <Slider
               value={[padding]}
@@ -367,7 +366,7 @@ export function SettingsPanel({
               min={0}
               max={100}
               step={1}
-              className="w-full [&_[role=slider]]:bg-[#34B27B] [&_[role=slider]]:border-[#34B27B]"
+              className="w-full"
             />
           </div>
         </div>
@@ -377,30 +376,30 @@ export function SettingsPanel({
         <Button
           onClick={() => setShowCropDropdown(!showCropDropdown)}
           variant="outline"
-          className="w-full gap-2 bg-white/5 text-slate-200 border-white/10 hover:bg-white/10 hover:border-white/20 hover:text-white h-9 transition-all"
+          className="w-full gap-2 bg-muted text-foreground border-border hover:bg-accent hover:border-border hover:text-accent-foreground h-9 transition-all rounded-md"
         >
           <Crop className="w-4 h-4" />
           Crop Video
         </Button>
       </div>
-      
+
       {showCropDropdown && cropRegion && onCropChange && (
         <>
-          <div 
+          <div
             className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 animate-in fade-in duration-200"
             onClick={() => setShowCropDropdown(false)}
           />
-          <div className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-[60] bg-[#09090b] rounded-2xl shadow-2xl border border-white/10 p-8 w-[90vw] max-w-5xl max-h-[90vh] overflow-auto animate-in zoom-in-95 duration-200">
+          <div className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-[60] bg-popover rounded-2xl shadow-2xl border border-border p-8 w-[90vw] max-w-5xl max-h-[90vh] overflow-auto animate-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between mb-6">
               <div>
-                <span className="text-xl font-bold text-slate-200">Crop Video</span>
-                <p className="text-sm text-slate-400 mt-2">Drag on each side to adjust the crop area</p>
+                <span className="text-xl font-bold text-foreground">Crop Video</span>
+                <p className="text-sm text-muted-foreground mt-2">Drag on each side to adjust the crop area</p>
               </div>
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={() => setShowCropDropdown(false)}
-                className="hover:bg-white/10 text-slate-400 hover:text-white"
+                className="hover:bg-accent text-muted-foreground hover:text-foreground"
               >
                 <X className="w-5 h-5" />
               </Button>
@@ -415,7 +414,7 @@ export function SettingsPanel({
               <Button
                 onClick={() => setShowCropDropdown(false)}
                 size="lg"
-                className="bg-[#34B27B] hover:bg-[#34B27B]/90 text-white"
+                className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg"
               >
                 Done
               </Button>
@@ -425,12 +424,12 @@ export function SettingsPanel({
       )}
 
       <Tabs defaultValue="image" className="flex-1 flex flex-col min-h-0">
-        <TabsList className="mb-4 bg-white/5 border border-white/5 p-1 w-full grid grid-cols-3 h-auto rounded-xl">
-          <TabsTrigger value="image" className="data-[state=active]:bg-[#34B27B] data-[state=active]:text-white text-slate-400 py-2 rounded-lg transition-all">Image</TabsTrigger>
-          <TabsTrigger value="color" className="data-[state=active]:bg-[#34B27B] data-[state=active]:text-white text-slate-400 py-2 rounded-lg transition-all">Color</TabsTrigger>
-          <TabsTrigger value="gradient" className="data-[state=active]:bg-[#34B27B] data-[state=active]:text-white text-slate-400 py-2 rounded-lg transition-all">Gradient</TabsTrigger>
+        <TabsList className="mb-4 bg-muted border border-border p-1 w-full grid grid-cols-3 h-auto rounded-lg">
+          <TabsTrigger value="image" className="data-[state=active]:bg-background data-[state=active]:text-foreground text-muted-foreground py-2 rounded-md transition-all">Image</TabsTrigger>
+          <TabsTrigger value="color" className="data-[state=active]:bg-background data-[state=active]:text-foreground text-muted-foreground py-2 rounded-md transition-all">Color</TabsTrigger>
+          <TabsTrigger value="gradient" className="data-[state=active]:bg-background data-[state=active]:text-foreground text-muted-foreground py-2 rounded-md transition-all">Gradient</TabsTrigger>
         </TabsList>
-        
+
         <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar pr-2">
           <TabsContent value="image" className="mt-0 space-y-3 px-2">
             {/* Upload Button */}
@@ -444,7 +443,7 @@ export function SettingsPanel({
             <Button
               onClick={() => fileInputRef.current?.click()}
               variant="outline"
-              className="w-full gap-2 bg-white/5 text-slate-200 border-white/10 hover:bg-[#34B27B] hover:text-white hover:border-[#34B27B] transition-all"
+              className="w-full gap-2 bg-muted text-foreground border-border hover:bg-primary hover:text-primary-foreground hover:border-primary transition-all rounded-md"
             >
               <Upload className="w-4 h-4" />
               Upload Custom Image
@@ -460,8 +459,8 @@ export function SettingsPanel({
                     className={cn(
                       "aspect-square w-12 h-12 rounded-md border-2 overflow-hidden cursor-pointer transition-all duration-200 relative group shadow-sm",
                       isSelected
-                        ? "border-[#34B27B] ring-2 ring-[#34B27B]/30 scale-105 shadow-lg shadow-[#34B27B]/10"
-                        : "border-white/10 hover:border-[#34B27B]/40 hover:scale-105 opacity-80 hover:opacity-100 bg-white/5"
+                        ? "border-primary ring-2 ring-primary/30 scale-105 shadow-md"
+                        : "border-border hover:border-primary/40 hover:scale-105 opacity-80 hover:opacity-100 bg-muted"
                     )}
                     style={{ backgroundImage: `url(${imageUrl})`, backgroundSize: "cover", backgroundPosition: "center" }}
                     aria-label={`Custom Image ${idx + 1}`}
@@ -470,7 +469,7 @@ export function SettingsPanel({
                   >
                     <button
                       onClick={(e) => handleRemoveCustomImage(imageUrl, e)}
-                      className="absolute top-1 right-1 w-4 h-4 bg-red-500/90 hover:bg-red-500 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-10"
+                      className="absolute top-1 right-1 w-4 h-4 bg-destructive hover:bg-destructive/90 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-10"
                       aria-label="Remove custom image"
                     >
                       <X className="w-2.5 h-2.5 text-white" />
@@ -488,7 +487,7 @@ export function SettingsPanel({
                     const clean = (s: string) => s.replace(/^file:\/\//, '').replace(/^\//, '')
                     if (clean(selected).endsWith(clean(path))) return true;
                     if (clean(path).endsWith(clean(selected))) return true;
-                  } catch {}
+                  } catch { }
                   return false;
                 })();
                 return (
@@ -497,8 +496,8 @@ export function SettingsPanel({
                     className={cn(
                       "aspect-square w-12 h-12 rounded-md border-2 overflow-hidden cursor-pointer transition-all duration-200 shadow-sm",
                       isSelected
-                        ? "border-[#34B27B] ring-2 ring-[#34B27B]/30 scale-105 shadow-lg shadow-[#34B27B]/10"
-                        : "border-white/10 hover:border-[#34B27B]/40 hover:scale-105 opacity-80 hover:opacity-100 bg-white/5"
+                        ? "border-primary ring-2 ring-primary/30 scale-105 shadow-md"
+                        : "border-border hover:border-primary/40 hover:scale-105 opacity-80 hover:opacity-100 bg-muted"
                     )}
                     style={{ backgroundImage: `url(${path})`, backgroundSize: "cover", backgroundPosition: "center" }}
                     aria-label={`Wallpaper ${idx + 1}`}
@@ -509,7 +508,7 @@ export function SettingsPanel({
               })}
             </div>
           </TabsContent>
-          
+
           <TabsContent value="color" className="mt-0 px-2">
             <div className="p-1">
               <Block
@@ -526,7 +525,7 @@ export function SettingsPanel({
               />
             </div>
           </TabsContent>
-          
+
           <TabsContent value="gradient" className="mt-0 px-2">
             <div className="grid grid-cols-6 gap-2.5">
               {GRADIENTS.map((g, idx) => (
@@ -534,9 +533,9 @@ export function SettingsPanel({
                   key={g}
                   className={cn(
                     "aspect-square w-12 h-12 rounded-md border-2 overflow-hidden cursor-pointer transition-all duration-200 shadow-sm",
-                    gradient === g 
-                      ? "border-[#34B27B] ring-2 ring-[#34B27B]/30 scale-105 shadow-lg shadow-[#34B27B]/10" 
-                      : "border-white/10 hover:border-[#34B27B]/40 hover:scale-105 opacity-80 hover:opacity-100 bg-white/5"
+                    gradient === g
+                      ? "border-primary ring-2 ring-primary/30 scale-105 shadow-md"
+                      : "border-border hover:border-primary/40 hover:scale-105 opacity-80 hover:opacity-100 bg-muted"
                   )}
                   style={{ background: g }}
                   aria-label={`Gradient ${idx + 1}`}
@@ -549,17 +548,17 @@ export function SettingsPanel({
         </div>
       </Tabs>
 
-      <div className="mt-4 pt-4 border-t border-white/5">
-        <div className="mb-2 text-xs font-medium text-slate-400">Export Quality</div>
+      <div className="mt-4 pt-4 border-t border-border">
+        <div className="mb-2 text-xs font-medium text-muted-foreground">Export Quality</div>
         {/* Export Quality Button Group */}
-        <div className="mb-2.5 bg-white/5 border border-white/5 p-1 w-full grid grid-cols-3 h-auto rounded-xl">
+        <div className="mb-2.5 bg-muted border border-border p-1 w-full grid grid-cols-3 h-auto rounded-lg">
           <button
             onClick={() => onExportQualityChange?.('medium')}
             className={cn(
-              "py-2 rounded-lg transition-all text-xs font-medium",
+              "py-2 rounded-md transition-all text-xs font-medium",
               exportQuality === 'medium'
-                ? "bg-white text-black"
-                : "text-slate-400 hover:text-slate-200"
+                ? "bg-background text-foreground shadow-sm"
+                : "text-muted-foreground hover:text-foreground"
             )}
           >
             Low
@@ -567,10 +566,10 @@ export function SettingsPanel({
           <button
             onClick={() => onExportQualityChange?.('good')}
             className={cn(
-              "py-2 rounded-lg transition-all text-xs font-medium",
+              "py-2 rounded-md transition-all text-xs font-medium",
               exportQuality === 'good'
-                ? "bg-white text-black"
-                : "text-slate-400 hover:text-slate-200"
+                ? "bg-background text-foreground shadow-sm"
+                : "text-muted-foreground hover:text-foreground"
             )}
           >
             Medium
@@ -578,21 +577,21 @@ export function SettingsPanel({
           <button
             onClick={() => onExportQualityChange?.('source')}
             className={cn(
-              "py-2 rounded-lg transition-all text-xs font-medium",
+              "py-2 rounded-md transition-all text-xs font-medium",
               exportQuality === 'source'
-                ? "bg-white text-black"
-                : "text-slate-400 hover:text-slate-200"
+                ? "bg-background text-foreground shadow-sm"
+                : "text-muted-foreground hover:text-foreground"
             )}
           >
             High
           </button>
         </div>
-        
+
         <Button
           type="button"
           size="lg"
           onClick={onExport}
-          className="w-full py-6 text-lg font-semibold flex items-center justify-center gap-3 bg-[#34B27B] text-white rounded-xl shadow-lg shadow-[#34B27B]/20 hover:bg-[#34B27B]/90 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
+          className="w-full py-6 text-lg font-semibold flex items-center justify-center gap-3 bg-primary text-primary-foreground rounded-lg shadow-elevation-2 hover:bg-primary/90 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
         >
           <Download className="w-5 h-5" />
           <span>Export Video</span>
@@ -603,9 +602,9 @@ export function SettingsPanel({
             onClick={() => {
               window.electronAPI?.openExternalUrl('https://github.com/siddharthvaddem/openscreen/issues/new/choose');
             }}
-            className="flex-1 flex items-center justify-center gap-2 text-xs py-2"
+            className="flex-1 flex items-center justify-center gap-2 text-xs py-2 hover:text-foreground text-muted-foreground transition-colors"
           >
-            <Bug className="w-3 h-3 text-[#34B27B]" />
+            <Bug className="w-3 h-3 text-primary" />
             <span>Report a Bug</span>
           </button>
           <button
@@ -613,7 +612,7 @@ export function SettingsPanel({
             onClick={() => {
               window.electronAPI?.openExternalUrl('https://github.com/siddharthvaddem/openscreen');
             }}
-            className="flex-1 flex items-center justify-center gap-2 text-xs"
+            className="flex-1 flex items-center justify-center gap-2 text-xs hover:text-foreground text-muted-foreground transition-colors"
           >
             <Star className="w-3 h-3 text-yellow-400" />
             <span>Star on GitHub</span>

@@ -1,4 +1,4 @@
-import {useRef } from "react";
+import { useRef } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Trash2, Type, Image as ImageIcon, Upload, Bold, Italic, Underline, AlignLeft, AlignCenter, AlignRight, ChevronDown, Info } from "lucide-react";
@@ -69,7 +69,7 @@ export function AnnotationSettingsPanel({
     if (!files || files.length === 0) return;
 
     const file = files[0];
-    
+
     // Validate file type
     const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
     if (!validTypes.includes(file.type)) {
@@ -101,27 +101,27 @@ export function AnnotationSettingsPanel({
   };
 
   return (
-    <div className="flex-[2] min-w-0 bg-[#09090b] border border-white/5 rounded-2xl p-4 flex flex-col shadow-xl h-full overflow-y-auto custom-scrollbar">
+    <div className="flex-[2] min-w-0 bg-card border border-border rounded-lg p-4 flex flex-col shadow-elevation-2 h-full overflow-y-auto custom-scrollbar">
       <div className="mb-6">
         <div className="flex items-center justify-between mb-4">
-          <span className="text-sm font-medium text-slate-200">Annotation Settings</span>
-          <span className="text-[10px] uppercase tracking-wider font-medium text-[#34B27B] bg-[#34B27B]/10 px-2 py-1 rounded-full">
+          <span className="text-sm font-medium text-foreground">Annotation Settings</span>
+          <span className="text-[10px] uppercase tracking-wider font-medium text-primary bg-primary/10 px-2 py-1 rounded-full">
             Active
           </span>
         </div>
-        
+
         {/* Type Selector */}
         <Tabs value={annotation.type} onValueChange={(value) => onTypeChange(value as AnnotationType)} className="mb-6">
-          <TabsList className="mb-4 bg-white/5 border border-white/5 p-1 w-full grid grid-cols-3 h-auto rounded-xl">
-            <TabsTrigger value="text" className="data-[state=active]:bg-[#34B27B] data-[state=active]:text-white text-slate-400 py-2 rounded-lg transition-all gap-2">
+          <TabsList className="mb-4 bg-muted border border-border p-1 w-full grid grid-cols-3 h-auto rounded-lg">
+            <TabsTrigger value="text" className="data-[state=active]:bg-background data-[state=active]:text-foreground text-muted-foreground py-2 rounded-md transition-all gap-2">
               <Type className="w-4 h-4" />
               Text
             </TabsTrigger>
-            <TabsTrigger value="image" className="data-[state=active]:bg-[#34B27B] data-[state=active]:text-white text-slate-400 py-2 rounded-lg transition-all gap-2">
+            <TabsTrigger value="image" className="data-[state=active]:bg-background data-[state=active]:text-foreground text-muted-foreground py-2 rounded-md transition-all gap-2">
               <ImageIcon className="w-4 h-4" />
               Image
             </TabsTrigger>
-            <TabsTrigger value="figure" className="data-[state=active]:bg-[#34B27B] data-[state=active]:text-white text-slate-400 py-2 rounded-lg transition-all gap-2">
+            <TabsTrigger value="figure" className="data-[state=active]:bg-background data-[state=active]:text-foreground text-muted-foreground py-2 rounded-md transition-all gap-2">
               <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M4 12h16m0 0l-6-6m6 6l-6 6" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
@@ -132,13 +132,13 @@ export function AnnotationSettingsPanel({
           {/* Text Content */}
           <TabsContent value="text" className="mt-0 space-y-4">
             <div>
-              <label className="text-xs font-medium text-slate-200 mb-2 block">Text Content</label>
+              <label className="text-xs font-medium text-foreground mb-2 block">Text Content</label>
               <textarea
                 value={annotation.textContent || annotation.content}
                 onChange={(e) => onContentChange(e.target.value)}
                 placeholder="Enter your text..."
                 rows={5}
-                className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-slate-200 text-sm placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#34B27B] focus:border-transparent resize-none"
+                className="w-full px-3 py-2 bg-muted border border-border rounded-lg text-foreground text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent resize-none"
               />
             </div>
 
@@ -147,15 +147,15 @@ export function AnnotationSettingsPanel({
               {/* Font Family & Size */}
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-xs font-medium text-slate-200 mb-2 block">Font Style</label>
-                  <Select 
-                    value={annotation.style.fontFamily} 
+                  <label className="text-xs font-medium text-foreground mb-2 block">Font Style</label>
+                  <Select
+                    value={annotation.style.fontFamily}
                     onValueChange={(value) => onStyleChange({ fontFamily: value })}
                   >
-                    <SelectTrigger className="w-full bg-white/5 border-white/10 text-slate-200 h-9 text-xs">
+                    <SelectTrigger className="w-full bg-muted border-border text-foreground h-9 text-xs">
                       <SelectValue placeholder="Select style" />
                     </SelectTrigger>
-                    <SelectContent className="bg-[#1a1a1c] border-white/10 text-slate-200">
+                    <SelectContent className="bg-popover border-border text-foreground">
                       {FONT_FAMILIES.map((font) => (
                         <SelectItem key={font.value} value={font.value} style={{ fontFamily: font.value }}>
                           {font.label}
@@ -165,15 +165,15 @@ export function AnnotationSettingsPanel({
                   </Select>
                 </div>
                 <div>
-                  <label className="text-xs font-medium text-slate-200 mb-2 block">Size</label>
-                  <Select 
-                    value={annotation.style.fontSize.toString()} 
+                  <label className="text-xs font-medium text-foreground mb-2 block">Size</label>
+                  <Select
+                    value={annotation.style.fontSize.toString()}
                     onValueChange={(value) => onStyleChange({ fontSize: parseInt(value) })}
                   >
-                    <SelectTrigger className="w-full bg-white/5 border-white/10 text-slate-200 h-9 text-xs">
+                    <SelectTrigger className="w-full bg-muted border-border text-foreground h-9 text-xs">
                       <SelectValue placeholder="Size" />
                     </SelectTrigger>
-                    <SelectContent className="bg-[#1a1a1c] border-white/10 text-slate-200 max-h-[200px]">
+                    <SelectContent className="bg-popover border-border text-foreground max-h-[200px]">
                       {FONT_SIZES.map((size) => (
                         <SelectItem key={size} value={size.toString()}>
                           {size}px
@@ -186,58 +186,58 @@ export function AnnotationSettingsPanel({
 
               {/* Formatting Toggles */}
               <div className="flex items-center justify-between gap-2">
-                <ToggleGroup type="multiple" className="justify-start bg-white/5 p-1 rounded-lg border border-white/5">
-                  <ToggleGroupItem 
-                    value="bold" 
+                <ToggleGroup type="multiple" className="justify-start bg-muted p-1 rounded-lg border border-border">
+                  <ToggleGroupItem
+                    value="bold"
                     aria-label="Toggle bold"
                     data-state={annotation.style.fontWeight === 'bold' ? 'on' : 'off'}
                     onClick={() => onStyleChange({ fontWeight: annotation.style.fontWeight === 'bold' ? 'normal' : 'bold' })}
-                    className="h-8 w-8 data-[state=on]:bg-[#34B27B] data-[state=on]:text-white text-slate-400 hover:bg-white/5 hover:text-slate-200"
+                    className="h-8 w-8 data-[state=on]:bg-background data-[state=on]:text-foreground text-muted-foreground hover:bg-accent hover:text-foreground"
                   >
                     <Bold className="h-4 w-4" />
                   </ToggleGroupItem>
-                  <ToggleGroupItem 
-                    value="italic" 
+                  <ToggleGroupItem
+                    value="italic"
                     aria-label="Toggle italic"
                     data-state={annotation.style.fontStyle === 'italic' ? 'on' : 'off'}
                     onClick={() => onStyleChange({ fontStyle: annotation.style.fontStyle === 'italic' ? 'normal' : 'italic' })}
-                    className="h-8 w-8 data-[state=on]:bg-[#34B27B] data-[state=on]:text-white text-slate-400 hover:bg-white/5 hover:text-slate-200"
+                    className="h-8 w-8 data-[state=on]:bg-background data-[state=on]:text-foreground text-muted-foreground hover:bg-accent hover:text-foreground"
                   >
                     <Italic className="h-4 w-4" />
                   </ToggleGroupItem>
-                  <ToggleGroupItem 
-                    value="underline" 
+                  <ToggleGroupItem
+                    value="underline"
                     aria-label="Toggle underline"
                     data-state={annotation.style.textDecoration === 'underline' ? 'on' : 'off'}
                     onClick={() => onStyleChange({ textDecoration: annotation.style.textDecoration === 'underline' ? 'none' : 'underline' })}
-                    className="h-8 w-8 data-[state=on]:bg-[#34B27B] data-[state=on]:text-white text-slate-400 hover:bg-white/5 hover:text-slate-200"
+                    className="h-8 w-8 data-[state=on]:bg-background data-[state=on]:text-foreground text-muted-foreground hover:bg-accent hover:text-foreground"
                   >
                     <Underline className="h-4 w-4" />
                   </ToggleGroupItem>
                 </ToggleGroup>
 
-                <ToggleGroup type="single" value={annotation.style.textAlign} className="justify-start bg-white/5 p-1 rounded-lg border border-white/5">
-                  <ToggleGroupItem 
-                    value="left" 
+                <ToggleGroup type="single" value={annotation.style.textAlign} className="justify-start bg-muted p-1 rounded-lg border border-border">
+                  <ToggleGroupItem
+                    value="left"
                     aria-label="Align left"
                     onClick={() => onStyleChange({ textAlign: 'left' })}
-                    className="h-8 w-8 data-[state=on]:bg-[#34B27B] data-[state=on]:text-white text-slate-400 hover:bg-white/5 hover:text-slate-200"
+                    className="h-8 w-8 data-[state=on]:bg-background data-[state=on]:text-foreground text-muted-foreground hover:bg-accent hover:text-foreground"
                   >
                     <AlignLeft className="h-4 w-4" />
                   </ToggleGroupItem>
-                  <ToggleGroupItem 
-                    value="center" 
+                  <ToggleGroupItem
+                    value="center"
                     aria-label="Align center"
                     onClick={() => onStyleChange({ textAlign: 'center' })}
-                    className="h-8 w-8 data-[state=on]:bg-[#34B27B] data-[state=on]:text-white text-slate-400 hover:bg-white/5 hover:text-slate-200"
+                    className="h-8 w-8 data-[state=on]:bg-background data-[state=on]:text-foreground text-muted-foreground hover:bg-accent hover:text-foreground"
                   >
                     <AlignCenter className="h-4 w-4" />
                   </ToggleGroupItem>
-                  <ToggleGroupItem 
-                    value="right" 
+                  <ToggleGroupItem
+                    value="right"
                     aria-label="Align right"
                     onClick={() => onStyleChange({ textAlign: 'right' })}
-                    className="h-8 w-8 data-[state=on]:bg-[#34B27B] data-[state=on]:text-white text-slate-400 hover:bg-white/5 hover:text-slate-200"
+                    className="h-8 w-8 data-[state=on]:bg-background data-[state=on]:text-foreground text-muted-foreground hover:bg-accent hover:text-foreground"
                   >
                     <AlignRight className="h-4 w-4" />
                   </ToggleGroupItem>
@@ -247,24 +247,24 @@ export function AnnotationSettingsPanel({
               {/* Colors */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="text-xs font-medium text-slate-200 mb-2 block">Text Color</label>
+                  <label className="text-xs font-medium text-foreground mb-2 block">Text Color</label>
                   <Popover>
                     <PopoverTrigger asChild>
-                      <Button 
-                        variant="outline" 
-                        className="w-full h-9 justify-start gap-2 bg-white/5 border-white/10 hover:bg-white/10 px-2"
+                      <Button
+                        variant="outline"
+                        className="w-full h-9 justify-start gap-2 bg-muted border-border hover:bg-accent px-2"
                       >
-                        <div 
-                          className="w-4 h-4 rounded-full border border-white/20" 
+                        <div
+                          className="w-4 h-4 rounded-full border border-border"
                           style={{ backgroundColor: annotation.style.color }}
                         />
-                        <span className="text-xs text-slate-300 truncate flex-1 text-left">
+                        <span className="text-xs text-muted-foreground truncate flex-1 text-left">
                           {annotation.style.color}
                         </span>
                         <ChevronDown className="h-3 w-3 opacity-50" />
                       </Button>
                     </PopoverTrigger>
-                    <PopoverContent className="w-[260px] p-3 bg-[#1a1a1c] border border-white/10 rounded-xl shadow-xl">
+                    <PopoverContent className="w-[260px] p-3 bg-popover border border-border rounded-xl shadow-xl">
                       <Block
                         color={annotation.style.color}
                         colors={colorPalette}
@@ -279,29 +279,29 @@ export function AnnotationSettingsPanel({
                   </Popover>
                 </div>
                 <div>
-                  <label className="text-xs font-medium text-slate-200 mb-2 block">Background</label>
+                  <label className="text-xs font-medium text-foreground mb-2 block">Background</label>
                   <Popover>
                     <PopoverTrigger asChild>
-                      <Button 
-                        variant="outline" 
-                        className="w-full h-9 justify-start gap-2 bg-white/5 border-white/10 hover:bg-white/10 px-2"
+                      <Button
+                        variant="outline"
+                        className="w-full h-9 justify-start gap-2 bg-muted border-border hover:bg-accent px-2"
                       >
-                        <div 
-                          className="w-4 h-4 rounded-full border border-white/20 relative overflow-hidden" 
+                        <div
+                          className="w-4 h-4 rounded-full border border-border relative overflow-hidden"
                         >
                           <div className="absolute inset-0 checkerboard-bg opacity-50" />
-                          <div 
+                          <div
                             className="absolute inset-0"
                             style={{ backgroundColor: annotation.style.backgroundColor }}
                           />
                         </div>
-                        <span className="text-xs text-slate-300 truncate flex-1 text-left">
+                        <span className="text-xs text-muted-foreground truncate flex-1 text-left">
                           {annotation.style.backgroundColor === 'transparent' ? 'None' : 'Color'}
                         </span>
                         <ChevronDown className="h-3 w-3 opacity-50" />
                       </Button>
                     </PopoverTrigger>
-                    <PopoverContent className="w-[260px] p-3 bg-[#1a1a1c] border border-white/10 rounded-xl shadow-xl">
+                    <PopoverContent className="w-[260px] p-3 bg-popover border border-border rounded-xl shadow-xl">
                       <Block
                         color={annotation.style.backgroundColor === 'transparent' ? '#000000' : annotation.style.backgroundColor}
                         colors={colorPalette}
@@ -312,10 +312,10 @@ export function AnnotationSettingsPanel({
                           borderRadius: '8px',
                         }}
                       />
-                      <Button 
-                        variant="ghost" 
-                        size="sm" 
-                        className="w-full mt-2 text-xs h-7 hover:bg-white/5 text-slate-400"
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="w-full mt-2 text-xs h-7 hover:bg-accent text-muted-foreground"
                         onClick={() => {
                           onStyleChange({ backgroundColor: 'transparent' });
                         }}
@@ -343,14 +343,14 @@ export function AnnotationSettingsPanel({
             <Button
               onClick={() => fileInputRef.current?.click()}
               variant="outline"
-              className="w-full gap-2 bg-white/5 text-slate-200 border-white/10 hover:bg-[#34B27B] hover:text-white hover:border-[#34B27B] transition-all py-8"
+              className="w-full gap-2 bg-muted text-foreground border-border hover:bg-primary hover:text-primary-foreground hover:border-primary transition-all py-8"
             >
               <Upload className="w-5 h-5" />
               Upload Image
             </Button>
 
             {annotation.content && annotation.content.startsWith('data:image') && (
-              <div className="rounded-lg border border-white/10 overflow-hidden bg-white/5 p-2">
+              <div className="rounded-lg border border-border overflow-hidden bg-muted p-2">
                 <img
                   src={annotation.content}
                   alt="Uploaded annotation"
@@ -359,14 +359,14 @@ export function AnnotationSettingsPanel({
               </div>
             )}
 
-            <p className="text-xs text-slate-500 text-center leading-relaxed">
+            <p className="text-xs text-muted-foreground text-center leading-relaxed">
               Supported formats: JPG, PNG, GIF, WebP
             </p>
           </TabsContent>
 
           <TabsContent value="figure" className="mt-0 space-y-4">
             <div>
-              <label className="text-xs font-medium text-slate-200 mb-3 block">Arrow Direction</label>
+              <label className="text-xs font-medium text-foreground mb-3 block">Arrow Direction</label>
               <div className="grid grid-cols-4 gap-2">
                 {([
                   'up', 'down', 'left', 'right',
@@ -386,8 +386,8 @@ export function AnnotationSettingsPanel({
                       className={cn(
                         "h-16 rounded-lg border flex items-center justify-center transition-all p-2",
                         annotation.figureData?.arrowDirection === direction
-                          ? "bg-[#34B27B] border-[#34B27B]"
-                          : "bg-white/5 border-white/10 hover:bg-white/10 hover:border-white/20"
+                          ? "bg-primary border-primary"
+                          : "bg-muted border-border hover:bg-accent hover:border-accent"
                       )}
                     >
                       <ArrowComponent
@@ -401,7 +401,7 @@ export function AnnotationSettingsPanel({
             </div>
 
             <div>
-              <label className="text-xs font-medium text-slate-200 mb-2 block">
+              <label className="text-xs font-medium text-foreground mb-2 block">
                 Stroke Width: {annotation.figureData?.strokeWidth || 4}px
               </label>
               <Slider
@@ -421,24 +421,24 @@ export function AnnotationSettingsPanel({
             </div>
 
             <div>
-              <label className="text-xs font-medium text-slate-200 mb-2 block">Arrow Color</label>
+              <label className="text-xs font-medium text-foreground mb-2 block">Arrow Color</label>
               <Popover>
                 <PopoverTrigger asChild>
-                  <Button 
-                    variant="outline" 
-                    className="w-full h-10 justify-start gap-2 bg-white/5 border-white/10 hover:bg-white/10"
+                  <Button
+                    variant="outline"
+                    className="w-full h-10 justify-start gap-2 bg-muted border-border hover:bg-accent"
                   >
-                    <div 
-                      className="w-5 h-5 rounded-full border border-white/20" 
+                    <div
+                      className="w-5 h-5 rounded-full border border-border"
                       style={{ backgroundColor: annotation.figureData?.color || '#34B27B' }}
                     />
-                    <span className="text-xs text-slate-300 truncate flex-1 text-left">
+                    <span className="text-xs text-muted-foreground truncate flex-1 text-left">
                       {annotation.figureData?.color || '#34B27B'}
                     </span>
                     <ChevronDown className="h-3 w-3 opacity-50" />
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-[260px] p-3 bg-[#1a1a1c] border border-white/10 rounded-xl shadow-xl">
+                <PopoverContent className="w-[260px] p-3 bg-popover border border-border rounded-xl shadow-xl">
                   <Block
                     color={annotation.figureData?.color || '#34B27B'}
                     colors={colorPalette}
@@ -463,21 +463,21 @@ export function AnnotationSettingsPanel({
           onClick={onDelete}
           variant="destructive"
           size="sm"
-          className="w-full gap-2 bg-red-500/10 text-red-400 border border-red-500/20 hover:bg-red-500/20 hover:border-red-500/30 transition-all mt-4"
+          className="w-full gap-2 bg-destructive/10 text-destructive border border-destructive/20 hover:bg-destructive/20 hover:border-destructive/30 transition-all mt-4 rounded-md"
         >
           <Trash2 className="w-4 h-4" />
           Delete Annotation
         </Button>
 
-        <div className="mt-6 p-3 bg-white/5 rounded-lg border border-white/5">
-          <div className="flex items-center gap-2 mb-2 text-slate-300">
+        <div className="mt-6 p-3 bg-muted rounded-lg border border-border">
+          <div className="flex items-center gap-2 mb-2 text-muted-foreground">
             <Info className="w-3.5 h-3.5" />
             <span className="text-xs font-medium">Shortcuts & Tips</span>
           </div>
-          <ul className="text-[10px] text-slate-400 space-y-1.5 list-disc pl-3 leading-relaxed">
+          <ul className="text-[10px] text-muted-foreground space-y-1.5 list-disc pl-3 leading-relaxed">
             <li>Move playhead to overlapping annotation section and select an item.</li>
-            <li>Use <kbd className="px-1 py-0.5 bg-white/10 rounded text-slate-300 font-mono">Tab</kbd> to cycle through overlapping items.</li>
-            <li>Use <kbd className="px-1 py-0.5 bg-white/10 rounded text-slate-300 font-mono">Shift+Tab</kbd> to cycle backwards.</li>
+            <li>Use <kbd className="px-1 py-0.5 bg-background rounded text-foreground font-mono">Tab</kbd> to cycle through overlapping items.</li>
+            <li>Use <kbd className="px-1 py-0.5 bg-background rounded text-foreground font-mono">Shift+Tab</kbd> to cycle backwards.</li>
           </ul>
         </div>
       </div>

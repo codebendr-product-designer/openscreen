@@ -61,7 +61,7 @@ export function CropControl({ videoElement, cropRegion, onCropChange }: CropCont
       y: (e.clientY - rect.top) / rect.height,
     });
     setInitialCrop(cropRegion);
-    
+
     e.currentTarget.setPointerCapture(e.pointerId);
   };
 
@@ -116,7 +116,7 @@ export function CropControl({ videoElement, cropRegion, onCropChange }: CropCont
   const cropPixelY = cropRegion.y * 100;
   const cropPixelWidth = cropRegion.width * 100;
   const cropPixelHeight = cropRegion.height * 100;
-  const videoAspectRatio = videoElement ? videoElement.videoWidth / videoElement.videoHeight : 16/9;
+  const videoAspectRatio = videoElement ? videoElement.videoWidth / videoElement.videoHeight : 16 / 9;
   const isVideoPortrait = videoAspectRatio < 1;
   const maxContainerWidth = isVideoPortrait ? '40vw' : '75vw';
   const maxContainerHeight = '75vh';
@@ -125,8 +125,8 @@ export function CropControl({ videoElement, cropRegion, onCropChange }: CropCont
     <div className="w-full p-8">
       <div
         ref={containerRef}
-        className="relative w-full bg-black rounded-lg overflow-visible cursor-default select-none shadow-2xl"
-        style={{ 
+        className="relative w-full bg-black rounded-lg overflow-visible cursor-default select-none shadow-elevation-3"
+        style={{
           aspectRatio: videoAspectRatio,
           maxWidth: maxContainerWidth,
           maxHeight: maxContainerHeight,
@@ -141,7 +141,7 @@ export function CropControl({ videoElement, cropRegion, onCropChange }: CropCont
           className="w-full h-full rounded-lg"
           style={{ imageRendering: 'auto' }}
         />
-        
+
         <div className="absolute inset-0 pointer-events-none" style={{ transition: 'none' }}>
           <svg width="100%" height="100%" className="absolute inset-0" style={{ transition: 'none' }}>
             <defs>
@@ -157,12 +157,12 @@ export function CropControl({ videoElement, cropRegion, onCropChange }: CropCont
                 />
               </mask>
             </defs>
-            <rect 
-              width="100%" 
-              height="100%" 
-              fill="black" 
-              fillOpacity="0.6" 
-              mask="url(#cropMask)" 
+            <rect
+              width="100%"
+              height="100%"
+              fill="black"
+              fillOpacity="0.6"
+              mask="url(#cropMask)"
               style={{ transition: 'none' }}
             />
           </svg>
@@ -170,7 +170,7 @@ export function CropControl({ videoElement, cropRegion, onCropChange }: CropCont
 
         <div
           className={cn(
-            "absolute h-[3px] cursor-ns-resize z-20 pointer-events-auto bg-[#34B27B]"
+            "absolute h-[3px] cursor-ns-resize z-20 pointer-events-auto bg-primary"
           )}
           style={{
             left: `${cropPixelX}%`,
@@ -185,7 +185,7 @@ export function CropControl({ videoElement, cropRegion, onCropChange }: CropCont
 
         <div
           className={cn(
-            "absolute h-[3px] cursor-ns-resize z-20 pointer-events-auto bg-[#34B27B]"
+            "absolute h-[3px] cursor-ns-resize z-20 pointer-events-auto bg-primary"
           )}
           style={{
             left: `${cropPixelX}%`,
@@ -200,7 +200,7 @@ export function CropControl({ videoElement, cropRegion, onCropChange }: CropCont
 
         <div
           className={cn(
-            "absolute w-[3px] cursor-ew-resize z-20 pointer-events-auto bg-[#34B27B]"
+            "absolute w-[3px] cursor-ew-resize z-20 pointer-events-auto bg-primary"
           )}
           style={{
             left: `${cropPixelX}%`,
@@ -215,7 +215,7 @@ export function CropControl({ videoElement, cropRegion, onCropChange }: CropCont
 
         <div
           className={cn(
-            "absolute w-[3px] cursor-ew-resize z-20 pointer-events-auto bg-[#34B27B]"
+            "absolute w-[3px] cursor-ew-resize z-20 pointer-events-auto bg-primary"
           )}
           style={{
             left: `${cropPixelX + cropPixelWidth}%`,

@@ -1,9 +1,11 @@
-
-
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { toast } from "sonner";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
+import { motion } from "motion/react";
+import { ModeToggle } from "@justpixelrepo/workspace-design-system";
+import { ColorModeToggle } from "@/components/ui/color-mode-toggle";
+import { variants } from "@/lib/motion";
 
 import VideoPlayback, { VideoPlaybackRef } from "./VideoPlayback";
 import PlaybackControls from "./PlaybackControls";
@@ -73,13 +75,13 @@ export default function VideoEditor() {
   const toFileUrl = (filePath: string): string => {
     // Normalize path separators to forward slashes
     const normalized = filePath.replace(/\\/g, '/');
-    
+
     // Check if it's a Windows absolute path (e.g., C:/Users/...)
     if (normalized.match(/^[a-zA-Z]:/)) {
       const fileUrl = `file:///${normalized}`;
       return fileUrl;
     }
-    
+
     // Unix-style absolute path
     const fileUrl = `file://${normalized}`;
     return fileUrl;
@@ -89,7 +91,7 @@ export default function VideoEditor() {
     async function loadVideo() {
       try {
         const result = await window.electronAPI.getCurrentVideoPath();
-        
+
         if (result.success && result.path) {
           const videoUrl = toFileUrl(result.path);
           setVideoPath(videoUrl);
@@ -194,10 +196,10 @@ export default function VideoEditor() {
       prev.map((region) =>
         region.id === id
           ? {
-              ...region,
-              startMs: Math.round(span.start),
-              endMs: Math.round(span.end),
-            }
+            ...region,
+            startMs: Math.round(span.start),
+            endMs: Math.round(span.end),
+          }
           : region,
       ),
     );
@@ -208,10 +210,10 @@ export default function VideoEditor() {
       prev.map((region) =>
         region.id === id
           ? {
-              ...region,
-              startMs: Math.round(span.start),
-              endMs: Math.round(span.end),
-            }
+            ...region,
+            startMs: Math.round(span.start),
+            endMs: Math.round(span.end),
+          }
           : region,
       ),
     );
@@ -222,9 +224,9 @@ export default function VideoEditor() {
       prev.map((region) =>
         region.id === id
           ? {
-              ...region,
-              focus: clampFocusToDepth(focus, region.depth),
-            }
+            ...region,
+            focus: clampFocusToDepth(focus, region.depth),
+          }
           : region,
       ),
     );
@@ -236,10 +238,10 @@ export default function VideoEditor() {
       prev.map((region) =>
         region.id === selectedZoomId
           ? {
-              ...region,
-              depth,
-              focus: clampFocusToDepth(region.focus, depth),
-            }
+            ...region,
+            depth,
+            focus: clampFocusToDepth(region.focus, depth),
+          }
           : region,
       ),
     );
@@ -284,10 +286,10 @@ export default function VideoEditor() {
       prev.map((region) =>
         region.id === id
           ? {
-              ...region,
-              startMs: Math.round(span.start),
-              endMs: Math.round(span.end),
-            }
+            ...region,
+            startMs: Math.round(span.start),
+            endMs: Math.round(span.end),
+          }
           : region,
       ),
     );
@@ -304,7 +306,7 @@ export default function VideoEditor() {
     setAnnotationRegions((prev) => {
       const updated = prev.map((region) => {
         if (region.id !== id) return region;
-        
+
         // Store content in type-specific fields
         if (region.type === 'text') {
           return { ...region, content, textContent: content };
@@ -322,9 +324,9 @@ export default function VideoEditor() {
     setAnnotationRegions((prev) => {
       const updated = prev.map((region) => {
         if (region.id !== id) return region;
-        
+
         const updatedRegion = { ...region, type };
-        
+
         // Restore content from type-specific storage
         if (type === 'text') {
           updatedRegion.content = region.textContent || 'Enter text...';
@@ -336,7 +338,7 @@ export default function VideoEditor() {
             updatedRegion.figureData = { ...DEFAULT_FIGURE_DATA };
           }
         }
-        
+
         return updatedRegion;
       });
       return updated;
@@ -382,7 +384,7 @@ export default function VideoEditor() {
       ),
     );
   }, []);
-  
+
   // Global Tab prevention
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -400,7 +402,7 @@ export default function VideoEditor() {
           return;
         }
         e.preventDefault();
-        
+
         const playback = videoPlaybackRef.current;
         if (playback?.video) {
           if (playback.video.paused) {
@@ -411,7 +413,7 @@ export default function VideoEditor() {
         }
       }
     };
-    
+
     window.addEventListener('keydown', handleKeyDown, { capture: true });
     return () => window.removeEventListener('keydown', handleKeyDown, { capture: true });
   }, []);
@@ -463,11 +465,11 @@ export default function VideoEditor() {
         toast.error('Video not ready');
         return;
       }
-      
+
       const aspectRatioValue = getAspectRatioValue(aspectRatio);
       const sourceWidth = video.videoWidth || 1920;
       const sourceHeight = video.videoHeight || 1080;
-      
+
       let exportWidth: number;
       let exportHeight: number;
       let bitrate: number;
@@ -529,11 +531,11 @@ export default function VideoEditor() {
       } else {
         // Use quality-based target resolution
         const targetHeight = exportQuality === 'medium' ? 720 : 1080;
-        
+
         // Calculate dimensions maintaining aspect ratio
         exportHeight = Math.floor(targetHeight / 2) * 2; // Ensure even
         exportWidth = Math.floor((exportHeight * aspectRatioValue) / 2) * 2; // Ensure even
-        
+
         // Adjust bitrate for lower resolutions
         const totalPixels = exportWidth * exportHeight;
         if (totalPixels <= 1280 * 720) {
@@ -586,9 +588,9 @@ export default function VideoEditor() {
         const arrayBuffer = await result.blob.arrayBuffer();
         const timestamp = Date.now();
         const fileName = `export-${timestamp}.mp4`;
-        
+
         const saveResult = await window.electronAPI.saveExportedVideo(arrayBuffer, fileName);
-        
+
         if (saveResult.cancelled) {
           toast.info('Export cancelled');
         } else if (saveResult.success) {
@@ -644,12 +646,21 @@ export default function VideoEditor() {
 
 
   return (
-    <div className="flex flex-col h-screen bg-[#09090b] text-slate-200 overflow-hidden selection:bg-[#34B27B]/30">
-      <div 
-        className="h-10 flex-shrink-0 bg-[#09090b]/80 backdrop-blur-md border-b border-white/5 flex items-center justify-between px-6 z-50"
+    <motion.div
+      className="flex flex-col h-screen bg-background text-foreground overflow-hidden selection:bg-primary/30"
+      variants={variants.floatIn}
+      initial="initial"
+      animate="animate"
+    >
+      <div
+        className="h-10 flex-shrink-0 bg-background/80 backdrop-blur-md border-b border-border flex items-center justify-between px-6 z-50"
         style={{ WebkitAppRegion: 'drag' } as React.CSSProperties}
       >
         <div className="flex-1" />
+        <div className="flex items-center gap-2 app-no-drag" style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}>
+          <ColorModeToggle />
+          <ModeToggle />
+        </div>
       </div>
 
       <div className="flex-1 p-5 gap-4 flex min-h-0 relative">
@@ -658,7 +669,7 @@ export default function VideoEditor() {
           <PanelGroup direction="vertical" className="gap-3">
             {/* Top section: video preview and controls */}
             <Panel defaultSize={70} minSize={40}>
-              <div className="w-full h-full flex flex-col items-center justify-center bg-black/40 rounded-2xl border border-white/5 shadow-2xl overflow-hidden">
+              <div className="w-full h-full flex flex-col items-center justify-center bg-card rounded-lg border border-border shadow-elevation-2 overflow-hidden">
                 {/* Video preview */}
                 <div className="w-full flex justify-center items-center" style={{ flex: '1 1 auto', margin: '6px 0 0' }}>
                   <div className="relative" style={{ width: 'auto', height: '100%', aspectRatio: getAspectRatioValue(aspectRatio), maxWidth: '100%', margin: '0 auto', boxSizing: 'border-box' }}>
@@ -708,45 +719,45 @@ export default function VideoEditor() {
               </div>
             </Panel>
 
-            <PanelResizeHandle className="h-3 bg-[#09090b]/80 hover:bg-[#09090b] transition-colors rounded-full mx-4 flex items-center justify-center">
-              <div className="w-8 h-1 bg-white/20 rounded-full"></div>
+            <PanelResizeHandle className="h-3 bg-muted hover:bg-accent transition-colors rounded-full mx-4 flex items-center justify-center">
+              <div className="w-8 h-1 bg-foreground/20 rounded-full"></div>
             </PanelResizeHandle>
 
             {/* Timeline section */}
             <Panel defaultSize={30} minSize={20}>
-              <div className="h-full bg-[#09090b] rounded-2xl border border-white/5 shadow-lg overflow-hidden flex flex-col">
+              <div className="h-full bg-card rounded-lg border border-border shadow-elevation-2 overflow-hidden flex flex-col">
                 <TimelineEditor
-              videoDuration={duration}
-              currentTime={currentTime}
-              onSeek={handleSeek}
-              zoomRegions={zoomRegions}
-              onZoomAdded={handleZoomAdded}
-              onZoomSpanChange={handleZoomSpanChange}
-              onZoomDelete={handleZoomDelete}
-              selectedZoomId={selectedZoomId}
-              onSelectZoom={handleSelectZoom}
-              trimRegions={trimRegions}
-              onTrimAdded={handleTrimAdded}
-              onTrimSpanChange={handleTrimSpanChange}
-              onTrimDelete={handleTrimDelete}
-              selectedTrimId={selectedTrimId}
-              onSelectTrim={handleSelectTrim}
-              annotationRegions={annotationRegions}
-              onAnnotationAdded={handleAnnotationAdded}
-              onAnnotationSpanChange={handleAnnotationSpanChange}
-              onAnnotationDelete={handleAnnotationDelete}
-              selectedAnnotationId={selectedAnnotationId}
-              onSelectAnnotation={handleSelectAnnotation}
-              aspectRatio={aspectRatio}
-              onAspectRatioChange={setAspectRatio}
-            />
+                  videoDuration={duration}
+                  currentTime={currentTime}
+                  onSeek={handleSeek}
+                  zoomRegions={zoomRegions}
+                  onZoomAdded={handleZoomAdded}
+                  onZoomSpanChange={handleZoomSpanChange}
+                  onZoomDelete={handleZoomDelete}
+                  selectedZoomId={selectedZoomId}
+                  onSelectZoom={handleSelectZoom}
+                  trimRegions={trimRegions}
+                  onTrimAdded={handleTrimAdded}
+                  onTrimSpanChange={handleTrimSpanChange}
+                  onTrimDelete={handleTrimDelete}
+                  selectedTrimId={selectedTrimId}
+                  onSelectTrim={handleSelectTrim}
+                  annotationRegions={annotationRegions}
+                  onAnnotationAdded={handleAnnotationAdded}
+                  onAnnotationSpanChange={handleAnnotationSpanChange}
+                  onAnnotationDelete={handleAnnotationDelete}
+                  selectedAnnotationId={selectedAnnotationId}
+                  onSelectAnnotation={handleSelectAnnotation}
+                  aspectRatio={aspectRatio}
+                  onAspectRatioChange={setAspectRatio}
+                />
               </div>
             </Panel>
           </PanelGroup>
         </div>
 
-          {/* Right section: settings panel */}
-          <SettingsPanel
+        {/* Right section: settings panel */}
+        <SettingsPanel
           selected={wallpaper}
           onWallpaperChange={setWallpaper}
           selectedZoomDepth={selectedZoomId ? zoomRegions.find(z => z.id === selectedZoomId)?.depth : null}
@@ -782,16 +793,16 @@ export default function VideoEditor() {
         />
       </div>
 
-      <Toaster theme="dark" className="pointer-events-auto" />
-      
+      <Toaster theme="system" className="pointer-events-auto" />
+
       <ExportDialog
         isOpen={showExportDialog}
         onClose={() => setShowExportDialog(false)}
-        progress={exportProgress}
         isExporting={isExporting}
+        progress={exportProgress}
         error={exportError}
         onCancel={handleCancelExport}
       />
-    </div>
+    </motion.div>
   );
 }

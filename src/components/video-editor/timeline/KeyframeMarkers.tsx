@@ -8,38 +8,42 @@ interface Keyframe {
 
 interface KeyframeMarkersProps {
   keyframes: Keyframe[];
-  selectedKeyframeId: string | null;
-  setSelectedKeyframeId: (id: string | null) => void;
+  selectedId: string | null;
+  onSelect: (id: string | null) => void;
+  onDrag?: (id: string, time: number) => void;
 }
 
-const KeyframeMarkers: React.FC<KeyframeMarkersProps> = ({ keyframes, selectedKeyframeId, setSelectedKeyframeId }) => {
+const KeyframeMarkers: React.FC<KeyframeMarkersProps> = ({ keyframes, selectedId, onSelect, onDrag: _onDrag }) => {
   const { sidebarWidth, range, valueToPixels } = useTimelineContext();
+
   return (
     <>
       {keyframes.map(kf => {
         const offset = valueToPixels(kf.time - range.start);
-        const isSelected = kf.id === selectedKeyframeId;
+        const isSelected = kf.id === selectedId;
         return (
           <div
             key={kf.id}
-            className={`absolute top-8 cursor-pointer ${isSelected ? 'ring-2 ring-[#34B27B]' : ''}`}
-            style={{ left: `${sidebarWidth + offset - 8}px`, zIndex: 40 }}
-            onClick={e => {
+            className={`absolute top-8 cursor-pointer ${isSelected ? 'z-50' : 'z-40'}`}
+            style={{ left: `${sidebarWidth + offset}px`, transform: 'translateX(-50%)' }}
+            onPointerDown={e => {
               e.stopPropagation();
-              setSelectedKeyframeId(kf.id);
+              onSelect(kf.id);
             }}
             title={`Keyframe @ ${kf.time}ms`}
           >
-            <div style={{
-              width: '10px',
-              height: '10px',
-              background: '#ffe100ff',
-              transform: 'rotate(45deg)',
-              border: 'none',
-             
-              opacity: isSelected ? 1 : 0.6,
-              transition: 'opacity 0.15s',
-            }} />
+            {/* Hitbox */}
+            <div className="p-1 -m-1">
+              <div
+                className={`w-2.5 h-2.5 rotate-45 border transition-all duration-150 ${isSelected
+                    ? 'bg-accent-yellow border-background ring-2 ring-foreground shadow-lg scale-125'
+                    : 'bg-accent-yellow/80 border-transparent hover:scale-110 hover:bg-accent-yellow hover:border-background/50'
+                  }`}
+                style={{
+                  backgroundColor: 'hsl(var(--accent-yellow))',
+                }}
+              />
+            </div>
           </div>
         );
       })}

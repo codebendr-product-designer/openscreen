@@ -1,9 +1,12 @@
 import { useState, useEffect } from "react";
 import { Button } from "../ui/button";
-import { MdCheck } from "react-icons/md";
+import { Check } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
 import { Card } from "../ui/card";
 import styles from "./SourceSelector.module.css";
+import { motion } from "motion/react";
+import { SPRINGS, variants, staggerContainer } from "@/lib/motion";
+import { cn } from "@/lib/utils";
 
 interface DesktopSource {
   id: string;
@@ -58,102 +61,131 @@ export function SourceSelector() {
 
   if (loading) {
     return (
-      <div className={`h-full flex items-center justify-center ${styles.glassContainer}`} style={{ minHeight: '100vh' }}>
+      <div className={cn("h-full flex items-center justify-center bg-background/80", styles.glassContainer)} style={{ minHeight: '100vh' }}>
         <div className="text-center">
-          <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-zinc-600 mx-auto mb-2" />
-          <p className="text-xs text-zinc-300">Loading sources...</p>
+          <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary mx-auto mb-2" />
+          <p className="text-xs text-muted-foreground">Loading sources...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className={`min-h-screen flex flex-col items-center justify-center ${styles.glassContainer}`}>
-      <div className="flex-1 flex flex-col w-full max-w-xl" style={{ padding: 0 }}>
-        <Tabs defaultValue="screens">
-          <TabsList className="grid grid-cols-2 mb-3 bg-zinc-900/40 rounded-full">
-            <TabsTrigger value="screens" className="data-[state=active]:bg-[#34B27B] data-[state=active]:text-white text-zinc-200 rounded-full text-xs py-1">Screens</TabsTrigger>
-            <TabsTrigger value="windows" className="data-[state=active]:bg-[#34B27B] data-[state=active]:text-white text-zinc-200 rounded-full text-xs py-1">Windows</TabsTrigger>
+    <div className={cn("min-h-screen flex flex-col items-center justify-center bg-background", styles.glassContainer)}>
+      <motion.div
+        className="flex-1 flex flex-col w-full max-w-xl p-0"
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ type: "spring", ...SPRINGS.smooth }}
+      >
+        <Tabs defaultValue="screens" className="flex flex-col h-[320px]">
+          <TabsList className="grid grid-cols-2 mb-3 bg-muted rounded-full w-full max-w-xs mx-auto">
+            <TabsTrigger value="screens" className="rounded-full text-xs py-1 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm">Screens</TabsTrigger>
+            <TabsTrigger value="windows" className="rounded-full text-xs py-1 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm">Windows</TabsTrigger>
           </TabsList>
-            <div className="h-60 flex flex-col justify-stretch">
-            <TabsContent value="screens" className="h-full">
-              <div className="grid grid-cols-2 gap-2 h-full overflow-y-auto pr-1 relative">
-                {screenSources.map(source => (
+
+          <TabsContent value="screens" className="flex-1 overflow-hidden">
+            <motion.div
+              className="grid grid-cols-2 gap-3 h-full overflow-y-auto px-2 pb-2"
+              variants={staggerContainer}
+              initial="initial"
+              animate="animate"
+            >
+              {screenSources.map(source => (
+                <motion.div key={source.id} variants={variants.scaleIn} layoutId={source.id}>
                   <Card
-                    key={source.id}
-                    className={`${styles.sourceCard} ${selectedSource?.id === source.id ? styles.selected : ''} cursor-pointer h-fit p-2 scale-95`}
-                    style={{ margin: 8, width: '90%', maxWidth: 220 }}
+                    className={cn(
+                      "cursor-pointer p-2 transition-all duration-200 hover:border-foreground/20 hover:shadow-md",
+                      selectedSource?.id === source.id ? "ring-2 ring-primary border-primary" : "border-border"
+                    )}
                     onClick={() => handleSourceSelect(source)}
                   >
-                    <div className="p-1">
-                      <div className="relative mb-1">
-                        <img
-                          src={source.thumbnail || ''}
-                          alt={source.name}
-                          className="w-full aspect-video object-cover rounded border border-zinc-800"
-                        />
-                        {selectedSource?.id === source.id && (
-                          <div className="absolute -top-1 -right-1">
-                            <div className="w-4 h-4 bg-[#34B27B] rounded-full flex items-center justify-center shadow-md">
-                              <MdCheck className={styles.icon} />
-                            </div>
+                    <div className="relative mb-2">
+                      <img
+                        src={source.thumbnail || ''}
+                        alt={source.name}
+                        className="w-full aspect-video object-cover rounded bg-muted"
+                      />
+                      {selectedSource?.id === source.id && (
+                        <motion.div
+                          initial={{ scale: 0 }} animate={{ scale: 1 }}
+                          className="absolute -top-1 -right-1"
+                        >
+                          <div className="w-4 h-4 bg-primary text-primary-foreground rounded-full flex items-center justify-center shadow-md">
+                            <Check size={12} />
                           </div>
-                        )}
-                      </div>
-                      <div className={styles.name + " truncate"}>{source.name}</div>
+                        </motion.div>
+                      )}
                     </div>
+                    <div className="text-xs font-medium truncate text-center">{source.name}</div>
                   </Card>
-                ))}
-              </div>
-            </TabsContent>
-            <TabsContent value="windows" className="h-full">
-              <div className="grid grid-cols-2 gap-2 h-full overflow-y-auto pr-1 relative">
-                {windowSources.map(source => (
+                </motion.div>
+              ))}
+            </motion.div>
+          </TabsContent>
+
+          <TabsContent value="windows" className="flex-1 overflow-hidden">
+            <motion.div
+              className="grid grid-cols-2 gap-3 h-full overflow-y-auto px-2 pb-2"
+              variants={staggerContainer}
+              initial="initial"
+              animate="animate"
+            >
+              {windowSources.map(source => (
+                <motion.div key={source.id} variants={variants.scaleIn} layoutId={source.id}>
                   <Card
-                    key={source.id}
-                    className={`${styles.sourceCard} ${selectedSource?.id === source.id ? styles.selected : ''} cursor-pointer h-fit p-2 scale-95`}
-                    style={{ margin: 8, width: '90%', maxWidth: 220 }}
+                    className={cn(
+                      "cursor-pointer p-2 transition-all duration-200 hover:border-foreground/20 hover:shadow-md",
+                      selectedSource?.id === source.id ? "ring-2 ring-primary border-primary" : "border-border"
+                    )}
                     onClick={() => handleSourceSelect(source)}
                   >
-                    <div className="p-1">
-                      <div className="relative mb-1">
-                        <img
-                          src={source.thumbnail || ''}
-                          alt={source.name}
-                          className="w-full aspect-video object-cover rounded border border-gray-700"
-                        />
-                        {selectedSource?.id === source.id && (
-                          <div className="absolute -top-1 -right-1">
-                            <div className="w-4 h-4 bg-blue-600 rounded-full flex items-center justify-center shadow-md">
-                              <MdCheck className={styles.icon} />
-                            </div>
+                    <div className="relative mb-2">
+                      <img
+                        src={source.thumbnail || ''}
+                        alt={source.name}
+                        className="w-full aspect-video object-cover rounded bg-muted"
+                      />
+                      {selectedSource?.id === source.id && (
+                        <motion.div
+                          initial={{ scale: 0 }} animate={{ scale: 1 }}
+                          className="absolute -top-1 -right-1"
+                        >
+                          <div className="w-4 h-4 bg-primary text-primary-foreground rounded-full flex items-center justify-center shadow-md">
+                            <Check size={12} />
                           </div>
-                        )}
-                      </div>
-                      <div className="flex items-center gap-1">
-                        {source.appIcon && (
-                          <img
-                            src={source.appIcon}
-                            alt="App icon"
-                            className={styles.icon + " flex-shrink-0"}
-                          />
-                        )}
-                        <div className={styles.name + " truncate"}>{source.name}</div>
-                      </div>
+                        </motion.div>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-2 justify-center">
+                      {source.appIcon && (
+                        <img
+                          src={source.appIcon}
+                          alt="App icon"
+                          className="w-4 h-4 rounded-sm flex-shrink-0"
+                        />
+                      )}
+                      <div className="text-xs font-medium truncate">{source.name}</div>
                     </div>
                   </Card>
-                ))}
-              </div>
-            </TabsContent>
-          </div>
+                </motion.div>
+              ))}
+            </motion.div>
+          </TabsContent>
         </Tabs>
-      </div>
-      <div className="border-t border-zinc-800 p-2 w-full max-w-xl">
-        <div className="flex justify-center gap-2">
-          <Button variant="outline" onClick={() => window.close()} className="px-4 py-1 text-xs bg-zinc-800 border-zinc-700 text-zinc-200 hover:bg-zinc-700">Cancel</Button>
-          <Button onClick={handleShare} disabled={!selectedSource} className="px-4 py-1 text-xs bg-[#34B27B] text-white hover:bg-[#34B27B]/80 disabled:opacity-50 disabled:bg-zinc-700">Share</Button>
+      </motion.div>
+
+      <motion.div
+        className="border-t border-border p-4 w-full max-w-xl"
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.2 }}
+      >
+        <div className="flex justify-center gap-3">
+          <Button variant="outline" onClick={() => window.close()} className="min-w-[80px]">Cancel</Button>
+          <Button onClick={handleShare} disabled={!selectedSource} className="min-w-[80px]">Share</Button>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }
